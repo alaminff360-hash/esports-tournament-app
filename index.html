@@ -1,52 +1,205 @@
 
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GT FIRE X</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:#080d18;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#111b2e;padding:18px;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #26344d;
+}
+.logo{color:#ffb000;font-size:23px;font-weight:bold}
+button{
+ background:#ffad00;color:#111;border:0;
+ padding:12px 18px;border-radius:8px;
+ font-weight:bold;cursor:pointer;margin:5px;
+}
+input{
+ width:100%;padding:13px;margin:8px 0;
+ background:#17243a;color:white;
+ border:1px solid #34445e;border-radius:8px;
+}
+.container{max-width:850px;margin:auto;padding:18px}
+.card{
+ background:#111c30;padding:20px;
+ border:1px solid #293953;border-radius:13px;
+ margin:15px 0;
+}
+h2{color:#ffb000;margin-bottom:15px}
+h3{margin:10px 0;color:#ffca55}
+p{margin:9px 0;color:#d2d9e5}
+.hidden{display:none}
+.nav{display:flex;flex-wrap:wrap;gap:5px}
+.nav button{flex:1}
+.status{color:#35e69a}
+footer{text-align:center;padding:25px;color:#8491a5}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🔥 GT FIRE X</div>
+ <button id="logoutBtn" class="hidden">Logout</button>
+</header>
+
+<div class="container">
+
+<!-- AUTH -->
+<section id="authSection">
+ <div class="card">
+  <h2>Welcome to GT FIRE X</h2>
+
+  <div class="nav">
+   <button id="showLogin">Login</button>
+   <button id="showSignup">Signup</button>
+  </div>
+
+  <div id="loginBox">
+   <h3>Player Login</h3>
+   <input id="loginEmail" type="email" placeholder="Email">
+   <input id="loginPassword" type="password" placeholder="Password">
+   <button id="loginBtn">Login Now</button>
+  </div>
+
+  <div id="signupBox" class="hidden">
+   <h3>Create Account</h3>
+   <input id="signupName" placeholder="Your Name">
+   <input id="signupEmail" type="email" placeholder="Email">
+   <input id="signupPassword" type="password"
+          placeholder="Password (minimum 6 characters)">
+   <button id="signupBtn">Create Account</button>
+  </div>
+
+  <hr style="margin:20px 0;border-color:#34445e">
+  <button id="googleBtn">Continue with Google</button>
+  <p id="authMessage"></p>
+ </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="hidden">
+
+ <div class="card">
+  <h2>Player Dashboard</h2>
+  <p class="status">● Account Connected</p>
+  <h3 id="playerName">Player</h3>
+  <p id="playerEmail"></p>
+  <p>Player UID: <span id="playerUID"></span></p>
+  <p>Coins: <span id="playerCoins">0</span></p>
+ </div>
+
+ <div class="card">
+  <h2>Player Profile</h2>
+  <input id="nickname" placeholder="Free Fire Nickname">
+  <input id="freeFireUID" placeholder="Free Fire UID">
+  <button id="saveProfile">Save Profile</button>
+  <p id="profileMessage"></p>
+ </div>
+
+ <div class="card">
+  <h2>Featured Tournaments</h2>
+  <div>
+   <h3>🔥 Free Fire Tournament</h3>
+   <p>Battle with the best players.</p>
+   <p>Registration: Coming Soon</p>
+  </div>
+  <hr style="margin:15px 0;border-color:#34445e">
+  <div>
+   <h3>🎮 BGMI Tournament</h3>
+   <p>Show your skills and win.</p>
+   <p>Registration: Coming Soon</p>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>My Wallet</h2>
+  <p>Available Coins: <b id="walletCoins">0</b></p>
+  <p>Wallet transactions will be enabled after secure backend setup.</p>
+  <p class="status">Your balance is read-only in this version.</p>
+ </div>
+
+</section>
+
+</div>
+
+<footer>© 2026 GT FIRE X | All Rights Reserved</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
  getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
  GoogleAuthProvider,
  signInWithPopup,
  signOut,
  onAuthStateChanged
-} from
-"https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
  getFirestore,
  doc,
- setDoc,
  getDoc,
+ setDoc,
  serverTimestamp
-} from
-"https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// Add your Firebase configuration here
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_PROJECT.firebaseapp.com",
- projectId: "YOUR_PROJECT_ID",
- storageBucket: "YOUR_PROJECT.firebasestorage.app",
- messagingSenderId: "YOUR_SENDER_ID",
- appId: "YOUR_APP_ID"
+ apiKey: "AIzaSyBw4emD4H92QpfISzeITZruNEY44wfmYGM",
+ authDomain: "gt-fire-x.firebaseapp.com",
+ projectId: "gt-fire-x",
+ storageBucket: "gt-fire-x.firebasestorage.app",
+ messagingSenderId: "1058057314288",
+ appId: "1:1058057314288:web:ae37bc20b9c381a7fe0735",
+ measurementId: "G-6Q4VG7PPB2"
 };
 
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-
+const auth = getAuth(app);
+const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 
-export async function googleLogin(){
- const result = await signInWithPopup(auth,googleProvider);
- const user = result.user;
+const $ = id => document.getElementById(id);
 
- const userRef = doc(db,"players",user.uid);
- const userSnap = await getDoc(userRef);
+function message(text){
+ $("authMessage").textContent = text;
+}
 
- if(!userSnap.exists()){
-  await setDoc(userRef,{
+$("showLogin").onclick = () => {
+ $("loginBox").classList.remove("hidden");
+ $("signupBox").classList.add("hidden");
+ message("");
+};
+
+$("showSignup").onclick = () => {
+ $("signupBox").classList.remove("hidden");
+ $("loginBox").classList.add("hidden");
+ message("");
+};
+
+// CREATE PLAYER PROFILE
+async function createPlayer(user,name="Player"){
+ const ref = doc(db,"players",user.uid);
+ const snap = await getDoc(ref);
+
+ if(!snap.exists()){
+  await setDoc(ref,{
    uid:user.uid,
-   name:user.displayName || "Player",
+   name:name,
    email:user.email || "",
    photo:user.photoURL || "",
    freeFireUID:"",
@@ -57,13 +210,128 @@ export async function googleLogin(){
    createdAt:serverTimestamp()
   });
  }
-
- return user;
 }
 
-export function watchLogin(callback){
- return onAuthStateChanged(auth,callback);
-}
+// SIGNUP
+$("signupBtn").onclick = async () => {
+ try{
+  const name = $("signupName").value.trim();
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
 
-export async function logout(){
- await signOut(auth);}
+  if(!name || !email || password.length<6){
+   message("Enter your name, email and a password of at least 6 characters.");
+   return;
+  }
+
+  const result = await createUserWithEmailAndPassword(
+   auth,email,password
+  );
+
+  await createPlayer(result.user,name);
+  message("Account created successfully!");
+
+ }catch(error){
+  message(error.message);
+ }
+};
+
+// LOGIN
+$("loginBtn").onclick = async () => {
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   $("loginEmail").value.trim(),
+   $("loginPassword").value
+  );
+  message("Login successful!");
+ }catch(error){
+  message(error.message);
+ }
+};
+
+// GOOGLE LOGIN
+$("googleBtn").onclick = async () => {
+ try{
+  const result = await signInWithPopup(auth,googleProvider);
+  await createPlayer(result.user);
+ }catch(error){
+  message(error.message);
+ }
+};
+
+// LOGOUT
+$("logoutBtn").onclick = async () => {
+ try{
+  await signOut(auth);
+ }catch(error){
+  alert(error.message);
+ }
+};
+
+// AUTH STATE
+onAuthStateChanged(auth,async user=>{
+ if(user){
+  try{
+   await createPlayer(user);
+
+   const ref = doc(db,"players",user.uid);
+   const snap = await getDoc(ref);
+
+   if(!snap.exists()){
+    throw new Error("Player profile not found.");
+   }
+
+   const data = snap.data();
+
+   if(data.status==="banned"){
+    await signOut(auth);
+    message("This account has been disabled.");
+    return;
+   }
+
+   $("authSection").classList.add("hidden");
+   $("dashboard").classList.remove("hidden");
+   $("logoutBtn").classList.remove("hidden");
+
+   $("playerName").textContent=data.name || user.displayName || "Player";
+   $("playerEmail").textContent=user.email || "";
+   $("playerUID").textContent=user.uid;
+   $("playerCoins").textContent=data.coins ?? 0;
+   $("walletCoins").textContent=data.coins ?? 0;
+
+   $("nickname").value=data.nickname || "";
+   $("freeFireUID").value=data.freeFireUID || "";
+
+  }catch(error){
+   message("Unable to load profile: "+error.message);
+  }
+
+ }else{
+  $("authSection").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+ }
+});
+
+// SAVE PLAYER PROFILE
+$("saveProfile").onclick = async () => {
+ const user=auth.currentUser;
+ if(!user)return;
+
+ try{
+  await setDoc(doc(db,"players",user.uid),{
+   nickname:$("nickname").value.trim(),
+   freeFireUID:$("freeFireUID").value.trim()
+  },{merge:true});
+
+  $("profileMessage").textContent="Profile saved successfully!";
+
+ }catch(error){
+  $("profileMessage").textContent=error.message;
+ }
+};
+
+</script>
+</body>
+</html>
