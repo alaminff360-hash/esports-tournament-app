@@ -1,135 +1,163 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ESPORTS ARENA</title>
+
 <style>
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
+
 body {
-  font-family: Arial, sans-serif;
-  background: #090909;
-  color: white;
+    font-family: Arial, sans-serif;
+    background: #090909;
+    color: white;
 }
+
 header {
-  background: #151515;
-  padding: 20px;
-  text-align: center;
-  border-bottom: 2px solid red;
+    background: #151515;
+    padding: 25px;
+    text-align: center;
+    border-bottom: 2px solid red;
 }
+
 header h1 {
-  color: #ff2020;
-  font-size: 30px;
+    font-size: 30px;
+    color: #ff2020;
 }
+
 nav {
-  display: flex;
-  justify-content: center;
-  gap: 22px;
-  padding: 18px;
-  background: #111;
+    background: #111;
+    padding: 18px;
+    text-align: center;
 }
+
 nav a {
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 0 12px;
 }
+
 .hero {
-  text-align: center;
-  padding: 85px 20px;
-  background: linear-gradient(135deg, #240000, #090909);
+    padding: 85px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #240000, #090909);
 }
+
 .hero h2 {
-  font-size: 38px;
-  color: #ff2525;
+    font-size: 38px;
+    color: #ff2525;
+    margin-bottom: 18px;
 }
+
 .hero p {
-  margin: 18px 0;
-  color: #ddd;
+    color: #ddd;
+    margin-bottom: 25px;
 }
+
 .btn {
-  display: inline-block;
-  background: red;
-  color: white;
-  padding: 13px 25px;
-  text-decoration: none;
-  border-radius: 5px;
-  font-weight: bold;
+    display: inline-block;
+    background: red;
+    color: white;
+    padding: 13px 25px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
 }
+
 section {
-  padding: 45px 20px;
-  text-align: center;
+    padding: 45px 20px;
+    text-align: center;
 }
-h2 {
-  color: #ff3030;
-  margin-bottom: 25px;
+
+section h2 {
+    color: #ff3030;
+    margin-bottom: 25px;
 }
+
 .cards {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  flex-wrap: wrap;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
 }
+
 .card {
-  background: #191919;
-  border: 1px solid #333;
-  border-radius: 10px;
-  padding: 25px;
-  width: 260px;
+    background: #191919;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 25px;
+    width: 250px;
 }
+
 .card h3 {
-  color: #ff3030;
-  margin-bottom: 12px;
+    color: #ff3030;
+    margin-bottom: 12px;
 }
+
 footer {
-  background: #151515;
-  text-align: center;
-  padding: 25px;
-  color: #aaa;
+    background: #151515;
+    text-align: center;
+    padding: 25px;
+    color: #aaa;
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>⚡ ESPORTS ARENA</h1>
-<p>THE ULTIMATE GAMING BATTLEGROUND</p>
+    <h1>ESPORTS ARENA</h1>
+    <p>THE ULTIMATE GAMING BATTLEGROUND</p>
 </header>
+
 <nav>
-<a href="#">Home</a>
-<a href="#tournaments">Tournaments</a>
-<a href="#about">About</a>
+    <a href="#">Home</a>
+    <a href="#tournaments">Tournaments</a>
+    <a href="#about">About</a>
 </nav>
+
 <div class="hero">
-<h2>PLAY. COMPETE. WIN.</h2>
-<p>Join the ultimate esports tournament experience.</p>
-<a href="#tournaments" class="btn">Explore Tournaments</a>
+    <h2>PLAY. COMPETE. WIN.</h2>
+    <p>Join the ultimate esports tournament experience.</p>
+    <a href="#tournaments" class="btn">Explore Tournaments</a>
 </div>
+
 <section id="tournaments">
-<h2>🔥 Featured Tournaments</h2>
-<div class="cards">
-<div class="card">
-<h3>Free Fire</h3>
-<p>Battle with the best players.</p>
-</div>
-<div class="card">
-<h3>BGMI</h3>
-<p>Show your skills and win.</p>
-</div>
-<div class="card">
-<h3>Coming Soon</h3>
-<p>More tournaments are coming.</p>
-</div>
-</div>
+    <h2>Featured Tournaments</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Free Fire</h3>
+            <p>Battle with the best players.</p>
+        </div>
+
+        <div class="card">
+            <h3>BGMI</h3>
+            <p>Show your skills and win.</p>
+        </div>
+
+        <div class="card">
+            <h3>Coming Soon</h3>
+            <p>More tournaments coming.</p>
+        </div>
+    </div>
 </section>
+
 <section id="about">
-<h2>ABOUT ESPORTS ARENA</h2>
-<p>Your destination for competitive gaming.</p>
+    <h2>ABOUT ESPORTS ARENA</h2>
+    <p>Your destination for competitive gaming.</p>
 </section>
+
 <footer>
-© 2026 ESPORTS ARENA | All Rights Reserved
+    © 2026 ESPORTS ARENA | All Rights Reserved
 </footer>
+
 </body>
 </html>
