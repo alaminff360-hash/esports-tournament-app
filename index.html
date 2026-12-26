@@ -1,118 +1,69 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GT FIRE X</title>
-
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
- background:#080d18;color:white;
- font-family:Arial,sans-serif;min-height:100vh
-}
-header{
- background:#111b2e;padding:18px;
- display:flex;justify-content:space-between;
- align-items:center;border-bottom:2px solid #ff4500
-}
-header h2{color:#ff5722}
-.container{max-width:600px;margin:25px auto;padding:15px}
-.card{
- background:#111b2e;padding:22px;
- border:1px solid #263750;border-radius:14px;
- margin-bottom:18px
-}
-h3{color:#ff5722;margin-bottom:15px}
-input{
- width:100%;padding:14px;margin:9px 0;
- border-radius:8px;border:1px solid #35445c;
- background:#080d18;color:white;font-size:16px
-}
-button{
- width:100%;padding:14px;margin-top:12px;
- border:0;border-radius:8px;background:#ff4500;
- color:white;font-weight:bold;font-size:16px;cursor:pointer
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d18;color:#fff;font-family:Arial,sans-serif;padding:16px}
+header{background:#111b2e;padding:18px;border-radius:12px;margin-bottom:16px;text-align:center}
+h1{color:#ff6b00}
+h2{font-size:19px;margin:18px 0 12px}
+.card{background:#111b2e;padding:16px;border-radius:12px;margin:12px 0;border:1px solid #26344d}
+input{width:100%;padding:13px;margin:7px 0;background:#080d18;border:1px solid #34445f;border-radius:8px;color:white}
+button{width:100%;padding:13px;margin:7px 0;background:#ff6b00;color:white;border:0;border-radius:8px;font-weight:bold;font-size:15px}
 button:disabled{opacity:.5}
-.google{background:white;color:#222}
-.logout{background:#29364d}
-.stat{
- background:#080d18;padding:15px;
- border-radius:10px;margin:10px 0;
- overflow-wrap:anywhere
-}
-.stat strong{color:#ff5722}
-#dashboard{display:none}
-#profileMessage,#loginMessage{
- margin-top:12px;overflow-wrap:anywhere
-}
-#profileMessage{color:#4cff9b}
-#loginMessage{color:#ffb4a2}
+.secondary{background:#26344d}
+.small{color:#aab7ca;font-size:13px;line-height:1.7}
+.orange{color:#ff8a24}
+.hidden{display:none}
+.status{color:#70e6a0;font-size:13px;margin-top:8px}
 </style>
 </head>
-
 <body>
 
 <header>
- <h2>🔥 GT FIRE X</h2>
- <span>PLAYER PANEL</span>
+<h1>🔥 GT FIRE X</h1>
+<p>FREE FIRE TOURNAMENT</p>
 </header>
 
-<div class="container">
+<div id="loginBox" class="card">
+<h2>Player Login</h2>
+<p class="small">Google account দিয়ে Login করো।</p>
+<button id="loginBtn">LOGIN WITH GOOGLE</button>
+<p id="loginStatus" class="small"></p>
+</div>
 
- <div class="card" id="loginBox">
-  <h3>PLAYER LOGIN</h3>
-  <p>Login with your Google account.</p>
-  <button class="google" id="loginBtn">
-   CONTINUE WITH GOOGLE
-  </button>
-  <p id="loginMessage"></p>
- </div>
+<div id="app" class="hidden">
 
- <div id="dashboard">
+<div class="card">
+<h2>PLAYER DASHBOARD</h2>
+<p class="small">Email: <span id="email"></span></p>
+<p class="small">Player UID: <span id="uid"></span></p>
+<p class="small">Coins: <span id="coins">0</span></p>
+</div>
 
-  <div class="card">
-   <h3>PLAYER DASHBOARD</h3>
+<div class="card">
+<h2>PLAYER PROFILE</h2>
+<input id="nickname" placeholder="Enter Nickname" maxlength="30">
+<input id="ffuid" placeholder="Enter Free Fire UID">
+<button id="saveBtn">SAVE PROFILE</button>
+<p id="profileStatus" class="status"></p>
+</div>
 
-   <div class="stat">
-    Player: <strong id="playerName">Loading...</strong>
-   </div>
+<h2>🏆 AVAILABLE TOURNAMENTS</h2>
+<div id="tournamentList">
+<div class="card small">Loading tournaments...</div>
+</div>
 
-   <div class="stat">
-    Email: <strong id="playerEmail">-</strong>
-   </div>
+<h2>🎮 MY TOURNAMENTS</h2>
+<div id="myTournaments">
+<div class="card small">No tournaments joined yet.</div>
+</div>
 
-   <div class="stat">
-    Player UID: <strong id="playerUID">-</strong>
-   </div>
-
-   <div class="stat">
-    Coins: <strong id="coins">Loading...</strong>
-   </div>
-  </div>
-
-  <div class="card">
-   <h3>PLAYER PROFILE</h3>
-
-   <label>Nickname</label>
-   <input id="nickname"
-    placeholder="Enter your nickname"
-    maxlength="30">
-
-   <label>Free Fire UID</label>
-   <input id="freeFireUID"
-    placeholder="Enter Free Fire UID"
-    inputmode="numeric"
-    maxlength="20">
-
-   <button id="saveBtn">SAVE PROFILE</button>
-   <p id="profileMessage"></p>
-  </div>
-
-  <button class="logout" id="logoutBtn">LOGOUT</button>
-
- </div>
+<button class="secondary" id="logoutBtn">LOGOUT</button>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -120,9 +71,6 @@ button:disabled{opacity:.5}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
-
-// FIREBASE CONFIGURATION
-
 const firebaseConfig = {
  apiKey: "AIzaSyBw4emD4H92QpfISzeITZruNEY44wfmYGM",
  authDomain: "gt-fire-x.firebaseapp.com",
@@ -134,72 +82,46 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
 const db = firebase.firestore();
-const $ = id => document.getElementById(id);
 
 let currentUser = null;
-let unsubscribeProfile = null;
+let playerData = {};
+let tournamentCache = {};
 
-// GOOGLE LOGIN
+const $ = id => document.getElementById(id);
 
-$("loginBtn").onclick = async function(){
-
- try{
-  $("loginBtn").disabled = true;
-  $("loginMessage").textContent = "Connecting to Google...";
-
+$("loginBtn").onclick = async () => {
+ try {
+  $("loginStatus").textContent = "Opening Google Login...";
   const provider = new firebase.auth.GoogleAuthProvider();
   await auth.signInWithPopup(provider);
-
- }catch(error){
-  $("loginMessage").textContent = error.message;
-  $("loginBtn").disabled = false;
+ } catch(e) {
+  $("loginStatus").textContent = e.message;
  }
 };
 
-// AUTHENTICATION
-
-auth.onAuthStateChanged(async function(user){
-
- if(unsubscribeProfile){
-  unsubscribeProfile();
-  unsubscribeProfile = null;
- }
-
- currentUser = user;
-
- if(!user){
-  $("loginBox").style.display = "block";
-  $("dashboard").style.display = "none";
-  $("loginBtn").disabled = false;
-  $("loginMessage").textContent = "";
+auth.onAuthStateChanged(async user => {
+ if(!user) {
+  currentUser = null;
+  $("loginBox").classList.remove("hidden");
+  $("app").classList.add("hidden");
   return;
  }
 
- $("loginBox").style.display = "none";
- $("dashboard").style.display = "block";
+ currentUser = user;
+ $("loginBox").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("email").textContent = user.email || "";
+ $("uid").textContent = user.uid;
 
- $("playerName").textContent = user.displayName || "Player";
- $("playerEmail").textContent = user.email || "-";
- $("playerUID").textContent = user.uid;
- $("coins").textContent = "Loading...";
- $("profileMessage").textContent = "Loading profile...";
+ const ref = db.collection("players").doc(user.uid);
 
- const playerRef = db.collection("players").doc(user.uid);
-
- try{
-
-  // CREATE PROFILE ONLY IF MISSING
-
-  await db.runTransaction(async function(transaction){
-
-   const doc = await transaction.get(playerRef);
-
-   if(!doc.exists){
-
-    transaction.set(playerRef,{
+ try {
+  await db.runTransaction(async tx => {
+   const snap = await tx.get(ref);
+   if(!snap.exists) {
+    tx.set(ref,{
      uid:user.uid,
      email:user.email || "",
      name:user.displayName || "Player",
@@ -208,118 +130,180 @@ auth.onAuthStateChanged(async function(user){
      coins:0,
      nickname:"",
      freeFireUID:"",
-     createdAt:
-      firebase.firestore.FieldValue.serverTimestamp()
+     createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-
    }
   });
-
-  if(!auth.currentUser ||
-     auth.currentUser.uid !== user.uid) return;
-
-  // LIVE PROFILE LISTENER
-
-  unsubscribeProfile = playerRef.onSnapshot(
-   function(doc){
-
-    if(!doc.exists) return;
-
-    const data = doc.data();
-
-    $("playerName").textContent = data.name || "Player";
-    $("coins").textContent = data.coins ?? 0;
-    $("nickname").value = data.nickname || "";
-    $("freeFireUID").value = data.freeFireUID || "";
-
-    $("profileMessage").textContent =
-     "Profile loaded successfully.";
-
-   },
-   function(error){
-    $("profileMessage").textContent =
-     "Database error: " + error.message;
-   }
-  );
-
- }catch(error){
-  $("profileMessage").textContent =
-   "Error: " + error.message;
+ } catch(e) {
+  $("profileStatus").textContent = "Profile error: " + e.message;
  }
 
+ ref.onSnapshot(snap => {
+  if(!snap.exists) return;
+  playerData = snap.data();
+  $("nickname").value = playerData.nickname || "";
+  $("ffuid").value = playerData.freeFireUID || "";
+  $("coins").textContent = playerData.coins || 0;
+ }, e => {
+  $("profileStatus").textContent = "Profile load error: " + e.message;
+ });
+
+ loadTournaments();
+ loadMyTournaments();
 });
 
-// SAVE PROFILE
-
-$("saveBtn").onclick = async function(){
-
+$("saveBtn").onclick = async () => {
  if(!currentUser) return;
-
  const nickname = $("nickname").value.trim();
- const freeFireUID = $("freeFireUID").value.trim();
+ const ffuid = $("ffuid").value.trim();
 
- if(!nickname || !freeFireUID){
-  $("profileMessage").textContent =
-   "Please enter both fields.";
+ if(!nickname || !ffuid) {
+  $("profileStatus").textContent = "Nickname and Free Fire UID required.";
+  return;
+ }
+ if(!/^[0-9]{5,20}$/.test(ffuid)) {
+  $("profileStatus").textContent = "Enter a valid numeric Free Fire UID.";
   return;
  }
 
- if(!/^\d{5,20}$/.test(freeFireUID)){
-  $("profileMessage").textContent =
-   "Enter a valid Free Fire UID.";
-  return;
- }
-
- try{
-
-  $("saveBtn").disabled = true;
-  $("profileMessage").textContent = "Saving profile...";
-
-  const userUID = currentUser.uid;
-
-  await db.collection("players").doc(userUID).update({
-
+ $("saveBtn").disabled = true;
+ try {
+  await db.collection("players").doc(currentUser.uid).update({
    nickname:nickname,
-   freeFireUID:freeFireUID,
-
-   updatedAt:
-    firebase.firestore.FieldValue.serverTimestamp()
-
+   freeFireUID:ffuid,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
-
-  $("profileMessage").textContent =
-   "Profile saved successfully!";
-
- }catch(error){
-
-  $("profileMessage").textContent =
-   "Save failed: " + error.message;
-
- }finally{
-  $("saveBtn").disabled = false;
+  $("profileStatus").textContent = "Profile saved successfully!";
+ } catch(e) {
+  $("profileStatus").textContent = "Save failed: " + e.message;
  }
-
+ $("saveBtn").disabled = false;
 };
 
-// LOGOUT
+async function loadTournaments() {
+ const box = $("tournamentList");
+ box.innerHTML = '<div class="card small">Loading tournaments...</div>';
 
-$("logoutBtn").onclick = async function(){
+ try {
+  const snap = await db.collection("tournaments").get();
+  tournamentCache = {};
+  box.innerHTML = "";
 
- try{
-
-  if(unsubscribeProfile){
-   unsubscribeProfile();
-   unsubscribeProfile = null;
+  if(snap.empty) {
+   box.innerHTML = '<div class="card small">No tournaments available yet. Please check again later.</div>';
+   return;
   }
 
-  await auth.signOut();
+  snap.forEach(doc => {
+   const t = doc.data();
+   tournamentCache[doc.id] = t;
+   const card = document.createElement("div");
+   card.className = "card";
 
- }catch(error){
-  alert(error.message);
+   const title = document.createElement("h2");
+   title.textContent = t.title || "Tournament";
+
+   const details = document.createElement("p");
+   details.className = "small";
+   details.textContent =
+    "Game: " + (t.game || "Free Fire") +
+    " | Map: " + (t.map || "Not set") +
+    " | Entry Fee: " + (t.entryFee ?? 0) +
+    " Coins | Prize: " + (t.prizePool ?? 0) +
+    " | Date: " + (t.date || "To be announced") +
+    " | Slots: " + (t.slots || "Not set");
+
+   const btn = document.createElement("button");
+   btn.textContent = "JOIN TOURNAMENT";
+   btn.onclick = () => joinTournament(doc.id, t, btn);
+
+   card.append(title, details, btn);
+   box.appendChild(card);
+  });
+ } catch(e) {
+  box.innerHTML = '<div class="card small">Could not load tournaments: ' + safeText(e.message) + '</div>';
+ }
+}
+
+async function joinTournament(id, tournament, btn) {
+ if(!currentUser) return;
+ if(!playerData.nickname || !playerData.freeFireUID) {
+  alert("Please save your Player Profile first.");
+  return;
  }
 
-};
+ btn.disabled = true;
+ btn.textContent = "Joining...";
 
+ const regId = id + "_" + currentUser.uid;
+ const regRef = db.collection("registrations").doc(regId);
+
+ try {
+  await db.runTransaction(async tx => {
+   const old = await tx.get(regRef);
+   if(old.exists) throw new Error("You have already joined this tournament.");
+
+   tx.set(regRef,{
+    tournamentId:id,
+    tournamentTitle:tournament.title || "Tournament",
+    uid:currentUser.uid,
+    email:currentUser.email || "",
+    nickname:playerData.nickname,
+    freeFireUID:playerData.freeFireUID,
+    status:"registered",
+    joinedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  });
+
+  alert("Tournament registration successful!");
+  loadMyTournaments();
+  btn.textContent = "JOINED";
+ } catch(e) {
+  alert(e.message);
+  btn.disabled = false;
+  btn.textContent = "JOIN TOURNAMENT";
+ }
+}
+
+async function loadMyTournaments() {
+ if(!currentUser) return;
+ const box = $("myTournaments");
+ box.innerHTML = '<div class="card small">Loading...</div>';
+
+ try {
+  const snap = await db.collection("registrations")
+   .where("uid","==",currentUser.uid).get();
+
+  box.innerHTML = "";
+  if(snap.empty) {
+   box.innerHTML = '<div class="card small">No tournaments joined yet.</div>';
+   return;
+  }
+
+  snap.forEach(doc => {
+   const r = doc.data();
+   const card = document.createElement("div");
+   card.className = "card";
+   const title = document.createElement("h3");
+   title.textContent = r.tournamentTitle || "Tournament";
+   const info = document.createElement("p");
+   info.className = "small";
+   info.textContent = "Player: " + (r.nickname || "") + " | Status: " + (r.status || "registered");
+   card.append(title,info);
+   box.appendChild(card);
+  });
+ } catch(e) {
+  box.innerHTML = '<div class="card small">Error: ' + safeText(e.message) + '</div>';
+ }
+}
+
+function safeText(s) {
+ return String(s).replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+$("logoutBtn").onclick = () => auth.signOut();
 </script>
 </body>
 </html>
