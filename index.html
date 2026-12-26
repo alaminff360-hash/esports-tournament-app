@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,153 +10,116 @@
 body{
  background:#080d18;color:white;
  font-family:Arial,sans-serif;
+ min-height:100vh;
 }
 header{
  background:#111b2e;padding:18px;
  display:flex;justify-content:space-between;
- align-items:center;border-bottom:1px solid #26344d;
+ align-items:center;border-bottom:2px solid #ff3c00;
 }
-.logo{color:#ffb000;font-size:23px;font-weight:bold}
-button{
- background:#ffad00;color:#111;border:0;
- padding:12px 18px;border-radius:8px;
- font-weight:bold;cursor:pointer;margin:5px;
-}
-input{
- width:100%;padding:13px;margin:8px 0;
- background:#17243a;color:white;
- border:1px solid #34445e;border-radius:8px;
-}
-.container{max-width:850px;margin:auto;padding:18px}
+header h2{color:#ff4b00}
+.container{max-width:600px;margin:25px auto;padding:15px}
 .card{
- background:#111c30;padding:20px;
- border:1px solid #293953;border-radius:13px;
- margin:15px 0;
+ background:#111b2e;padding:22px;
+ border:1px solid #263750;
+ border-radius:14px;margin-bottom:18px;
 }
-h2{color:#ffb000;margin-bottom:15px}
-h3{margin:10px 0;color:#ffca55}
-p{margin:9px 0;color:#d2d9e5}
-.hidden{display:none}
-.nav{display:flex;flex-wrap:wrap;gap:5px}
-.nav button{flex:1}
-.status{color:#35e69a}
-footer{text-align:center;padding:25px;color:#8491a5}
+h3{color:#ff5722;margin-bottom:15px}
+input{
+ width:100%;padding:14px;margin:9px 0;
+ border-radius:8px;border:1px solid #35445c;
+ background:#080d18;color:white;font-size:16px;
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:8px;
+ background:#ff4500;color:white;
+ font-weight:bold;font-size:16px;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.google{background:#fff;color:#222}
+.logout{background:#29364d}
+.stat{
+ background:#080d18;padding:15px;
+ border-radius:10px;margin:10px 0;
+}
+.stat strong{color:#ff5722}
+small{color:#aab5c5}
+#dashboard{display:none}
+#profileMessage{margin-top:12px;color:#4cff9b}
+#loginMessage{margin-top:12px;color:#ffb4a2}
 </style>
 </head>
 
 <body>
 
 <header>
- <div class="logo">🔥 GT FIRE X</div>
- <button id="logoutBtn" class="hidden">Logout</button>
+<h2>🔥 GT FIRE X</h2>
+<span>PLAYER PANEL</span>
 </header>
 
 <div class="container">
 
-<!-- AUTH -->
-<section id="authSection">
- <div class="card">
-  <h2>Welcome to GT FIRE X</h2>
-
-  <div class="nav">
-   <button id="showLogin">Login</button>
-   <button id="showSignup">Signup</button>
-  </div>
-
-  <div id="loginBox">
-   <h3>Player Login</h3>
-   <input id="loginEmail" type="email" placeholder="Email">
-   <input id="loginPassword" type="password" placeholder="Password">
-   <button id="loginBtn">Login Now</button>
-  </div>
-
-  <div id="signupBox" class="hidden">
-   <h3>Create Account</h3>
-   <input id="signupName" placeholder="Your Name">
-   <input id="signupEmail" type="email" placeholder="Email">
-   <input id="signupPassword" type="password"
-          placeholder="Password (minimum 6 characters)">
-   <button id="signupBtn">Create Account</button>
-  </div>
-
-  <hr style="margin:20px 0;border-color:#34445e">
-  <button id="googleBtn">Continue with Google</button>
-  <p id="authMessage"></p>
- </div>
-</section>
-
-<!-- DASHBOARD -->
-<section id="dashboard" class="hidden">
-
- <div class="card">
-  <h2>Player Dashboard</h2>
-  <p class="status">● Account Connected</p>
-  <h3 id="playerName">Player</h3>
-  <p id="playerEmail"></p>
-  <p>Player UID: <span id="playerUID"></span></p>
-  <p>Coins: <span id="playerCoins">0</span></p>
- </div>
-
- <div class="card">
-  <h2>Player Profile</h2>
-  <input id="nickname" placeholder="Free Fire Nickname">
-  <input id="freeFireUID" placeholder="Free Fire UID">
-  <button id="saveProfile">Save Profile</button>
-  <p id="profileMessage"></p>
- </div>
-
- <div class="card">
-  <h2>Featured Tournaments</h2>
-  <div>
-   <h3>🔥 Free Fire Tournament</h3>
-   <p>Battle with the best players.</p>
-   <p>Registration: Coming Soon</p>
-  </div>
-  <hr style="margin:15px 0;border-color:#34445e">
-  <div>
-   <h3>🎮 BGMI Tournament</h3>
-   <p>Show your skills and win.</p>
-   <p>Registration: Coming Soon</p>
-  </div>
- </div>
-
- <div class="card">
-  <h2>My Wallet</h2>
-  <p>Available Coins: <b id="walletCoins">0</b></p>
-  <p>Wallet transactions will be enabled after secure backend setup.</p>
-  <p class="status">Your balance is read-only in this version.</p>
- </div>
-
-</section>
-
+<div class="card" id="loginBox">
+<h3>Player Login</h3>
+<p>Login with your Google account.</p>
+<button class="google" id="loginBtn">
+Continue with Google
+</button>
+<p id="loginMessage"></p>
 </div>
 
-<footer>© 2026 GT FIRE X | All Rights Reserved</footer>
+<div id="dashboard">
 
-<script type="module">
+<div class="card">
+<h3>Player Dashboard</h3>
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+<div class="stat">
+Player: <strong id="playerName">Loading...</strong>
+</div>
 
-import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- GoogleAuthProvider,
- signInWithPopup,
- signOut,
- onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+<div class="stat">
+Email: <strong id="playerEmail">-</strong>
+</div>
 
-import {
- getFirestore,
- doc,
- getDoc,
- setDoc,
- serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+<div class="stat">
+Player UID: <strong id="playerUID">-</strong>
+</div>
 
-// FIREBASE CONFIGURATION
+<div class="stat">
+Coins: <strong id="coins">0</strong>
+</div>
+</div>
+
+<div class="card">
+<h3>Player Profile</h3>
+
+<label>Nickname</label>
+<input id="nickname" placeholder="Enter your nickname">
+
+<label>Free Fire UID</label>
+<input id="freeFireUID"
+placeholder="Enter your Free Fire UID"
+inputmode="numeric">
+
+<button id="saveBtn">SAVE PROFILE</button>
+
+<p id="profileMessage"></p>
+</div>
+
+<button class="logout" id="logoutBtn">LOGOUT</button>
+
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+
+// FIREBASE CONFIG
 const firebaseConfig = {
  apiKey: "AIzaSyBw4emD4H92QpfISzeITZruNEY44wfmYGM",
  authDomain: "gt-fire-x.firebaseapp.com",
@@ -168,168 +130,151 @@ const firebaseConfig = {
  measurementId: "G-6Q4VG7PPB2"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const googleProvider = new GoogleAuthProvider();
+// INITIALIZE FIREBASE
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
 
 const $ = id => document.getElementById(id);
 
-function message(text){
- $("authMessage").textContent = text;
-}
-
-$("showLogin").onclick = () => {
- $("loginBox").classList.remove("hidden");
- $("signupBox").classList.add("hidden");
- message("");
-};
-
-$("showSignup").onclick = () => {
- $("signupBox").classList.remove("hidden");
- $("loginBox").classList.add("hidden");
- message("");
-};
-
-// CREATE PLAYER PROFILE
-async function createPlayer(user,name="Player"){
- const ref = doc(db,"players",user.uid);
- const snap = await getDoc(ref);
-
- if(!snap.exists()){
-  await setDoc(ref,{
-   uid:user.uid,
-   name:name,
-   email:user.email || "",
-   photo:user.photoURL || "",
-   freeFireUID:"",
-   nickname:"",
-   coins:0,
-   status:"active",
-   role:"player",
-   createdAt:serverTimestamp()
-  });
- }
-}
-
-// SIGNUP
-$("signupBtn").onclick = async () => {
- try{
-  const name = $("signupName").value.trim();
-  const email = $("signupEmail").value.trim();
-  const password = $("signupPassword").value;
-
-  if(!name || !email || password.length<6){
-   message("Enter your name, email and a password of at least 6 characters.");
-   return;
-  }
-
-  const result = await createUserWithEmailAndPassword(
-   auth,email,password
-  );
-
-  await createPlayer(result.user,name);
-  message("Account created successfully!");
-
- }catch(error){
-  message(error.message);
- }
-};
-
-// LOGIN
-$("loginBtn").onclick = async () => {
- try{
-  await signInWithEmailAndPassword(
-   auth,
-   $("loginEmail").value.trim(),
-   $("loginPassword").value
-  );
-  message("Login successful!");
- }catch(error){
-  message(error.message);
- }
-};
+let currentUser = null;
+let unsubscribeProfile = null;
 
 // GOOGLE LOGIN
-$("googleBtn").onclick = async () => {
- try{
-  const result = await signInWithPopup(auth,googleProvider);
-  await createPlayer(result.user);
- }catch(error){
-  message(error.message);
- }
-};
+$("loginBtn").onclick = async () => {
+ try {
+  $("loginBtn").disabled = true;
+  $("loginMessage").textContent = "Please wait...";
 
-// LOGOUT
-$("logoutBtn").onclick = async () => {
- try{
-  await signOut(auth);
- }catch(error){
-  alert(error.message);
+  const provider = new firebase.auth.GoogleAuthProvider();
+
+  await auth.signInWithPopup(provider);
+
+ } catch(error) {
+  $("loginMessage").textContent = error.message;
+  $("loginBtn").disabled = false;
  }
 };
 
 // AUTH STATE
-onAuthStateChanged(auth,async user=>{
+auth.onAuthStateChanged(async user => {
+
+ if(unsubscribeProfile){
+  unsubscribeProfile();
+  unsubscribeProfile = null;
+ }
+
+ currentUser = user;
+
  if(user){
-  try{
-   await createPlayer(user);
 
-   const ref = doc(db,"players",user.uid);
-   const snap = await getDoc(ref);
+  $("loginBox").style.display = "none";
+  $("dashboard").style.display = "block";
 
-   if(!snap.exists()){
-    throw new Error("Player profile not found.");
-   }
+  $("playerName").textContent = user.displayName || "Player";
+  $("playerEmail").textContent = user.email || "-";
+  $("playerUID").textContent = user.uid;
 
-   const data = snap.data();
+  const playerRef = db.collection("players").doc(user.uid);
 
-   if(data.status==="banned"){
-    await signOut(auth);
-    message("This account has been disabled.");
-    return;
-   }
+  try {
 
-   $("authSection").classList.add("hidden");
-   $("dashboard").classList.remove("hidden");
-   $("logoutBtn").classList.remove("hidden");
+   await playerRef.set({
+    uid: user.uid,
+    email: user.email || "",
+    name: user.displayName || "Player",
+    photo: user.photoURL || "",
+    role: "player",
+    coins: 0,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+   }, {merge:true});
 
-   $("playerName").textContent=data.name || user.displayName || "Player";
-   $("playerEmail").textContent=user.email || "";
-   $("playerUID").textContent=user.uid;
-   $("playerCoins").textContent=data.coins ?? 0;
-   $("walletCoins").textContent=data.coins ?? 0;
+   unsubscribeProfile = playerRef.onSnapshot(doc => {
 
-   $("nickname").value=data.nickname || "";
-   $("freeFireUID").value=data.freeFireUID || "";
+    if(doc.exists){
 
-  }catch(error){
-   message("Unable to load profile: "+error.message);
+     const data = doc.data();
+
+     $("nickname").value = data.nickname || "";
+     $("freeFireUID").value = data.freeFireUID || "";
+     $("coins").textContent = data.coins ?? 0;
+
+    }
+
+   }, error => {
+    $("profileMessage").textContent = error.message;
+   });
+
+  } catch(error) {
+   $("profileMessage").textContent = error.message;
   }
 
- }else{
-  $("authSection").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  $("logoutBtn").classList.add("hidden");
+ } else {
+
+  $("loginBox").style.display = "block";
+  $("dashboard").style.display = "none";
+  $("loginBtn").disabled = false;
+  $("loginMessage").textContent = "";
+
  }
 });
 
-// SAVE PLAYER PROFILE
-$("saveProfile").onclick = async () => {
- const user=auth.currentUser;
- if(!user)return;
+// SAVE PROFILE
+$("saveBtn").onclick = async () => {
 
- try{
-  await setDoc(doc(db,"players",user.uid),{
-   nickname:$("nickname").value.trim(),
-   freeFireUID:$("freeFireUID").value.trim()
-  },{merge:true});
+ if(!currentUser) return;
 
-  $("profileMessage").textContent="Profile saved successfully!";
+ const nickname = $("nickname").value.trim();
+ const freeFireUID = $("freeFireUID").value.trim();
 
- }catch(error){
-  $("profileMessage").textContent=error.message;
+ if(!nickname || !freeFireUID){
+  $("profileMessage").textContent =
+   "Please enter both fields.";
+  return;
  }
+
+ if(!/^\d{5,20}$/.test(freeFireUID)){
+  $("profileMessage").textContent =
+   "Enter a valid Free Fire UID.";
+  return;
+ }
+
+ try {
+
+  $("saveBtn").disabled = true;
+  $("profileMessage").textContent = "Saving...";
+
+  await db.collection("players")
+   .doc(currentUser.uid)
+   .set({
+    nickname: nickname,
+    freeFireUID: freeFireUID,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+   }, {merge:true});
+
+  $("profileMessage").textContent =
+   "Profile saved successfully!";
+
+ } catch(error) {
+
+  $("profileMessage").textContent = error.message;
+
+ } finally {
+  $("saveBtn").disabled = false;
+ }
+
+};
+
+// LOGOUT
+$("logoutBtn").onclick = async () => {
+
+ try {
+  await auth.signOut();
+ } catch(error) {
+  alert(error.message);
+ }
+
 };
 
 </script>
