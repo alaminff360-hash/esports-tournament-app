@@ -7,100 +7,48 @@
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-
 body{
- background:#080d18;
- color:white;
- font-family:Arial,sans-serif;
- min-height:100vh;
+ background:#080d18;color:white;
+ font-family:Arial,sans-serif;min-height:100vh
 }
-
 header{
- background:#111b2e;
- padding:18px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:2px solid #ff4500;
+ background:#111b2e;padding:18px;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:2px solid #ff4500
 }
-
 header h2{color:#ff5722}
-
-.container{
- max-width:600px;
- margin:25px auto;
- padding:15px;
-}
-
+.container{max-width:600px;margin:25px auto;padding:15px}
 .card{
- background:#111b2e;
- padding:22px;
- border:1px solid #263750;
- border-radius:14px;
- margin-bottom:18px;
+ background:#111b2e;padding:22px;
+ border:1px solid #263750;border-radius:14px;
+ margin-bottom:18px
 }
-
-h3{
- color:#ff5722;
- margin-bottom:15px;
-}
-
+h3{color:#ff5722;margin-bottom:15px}
 input{
- width:100%;
- padding:14px;
- margin:9px 0;
- border-radius:8px;
- border:1px solid #35445c;
- background:#080d18;
- color:white;
- font-size:16px;
+ width:100%;padding:14px;margin:9px 0;
+ border-radius:8px;border:1px solid #35445c;
+ background:#080d18;color:white;font-size:16px
 }
-
 button{
- width:100%;
- padding:14px;
- margin-top:12px;
- border:0;
- border-radius:8px;
- background:#ff4500;
- color:white;
- font-weight:bold;
- font-size:16px;
- cursor:pointer;
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:8px;background:#ff4500;
+ color:white;font-weight:bold;font-size:16px;cursor:pointer
 }
-
 button:disabled{opacity:.5}
-
-.google{
- background:white;
- color:#222;
-}
-
+.google{background:white;color:#222}
 .logout{background:#29364d}
-
 .stat{
- background:#080d18;
- padding:15px;
- border-radius:10px;
- margin:10px 0;
- overflow-wrap:anywhere;
+ background:#080d18;padding:15px;
+ border-radius:10px;margin:10px 0;
+ overflow-wrap:anywhere
 }
-
 .stat strong{color:#ff5722}
-
 #dashboard{display:none}
-
-#profileMessage{
- margin-top:12px;
- color:#4cff9b;
- overflow-wrap:anywhere;
+#profileMessage,#loginMessage{
+ margin-top:12px;overflow-wrap:anywhere
 }
-
-#loginMessage{
- margin-top:12px;
- color:#ffb4a2;
- overflow-wrap:anywhere;
-}
+#profileMessage{color:#4cff9b}
+#loginMessage{color:#ffb4a2}
 </style>
 </head>
 
@@ -116,11 +64,9 @@ button:disabled{opacity:.5}
  <div class="card" id="loginBox">
   <h3>PLAYER LOGIN</h3>
   <p>Login with your Google account.</p>
-
   <button class="google" id="loginBtn">
    CONTINUE WITH GOOGLE
   </button>
-
   <p id="loginMessage"></p>
  </div>
 
@@ -161,16 +107,12 @@ button:disabled{opacity:.5}
     maxlength="20">
 
    <button id="saveBtn">SAVE PROFILE</button>
-
    <p id="profileMessage"></p>
   </div>
 
-  <button class="logout" id="logoutBtn">
-   LOGOUT
-  </button>
+  <button class="logout" id="logoutBtn">LOGOUT</button>
 
  </div>
-
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -178,6 +120,8 @@ button:disabled{opacity:.5}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
+
+// FIREBASE CONFIGURATION
 
 const firebaseConfig = {
  apiKey: "AIzaSyBw4emD4H92QpfISzeITZruNEY44wfmYGM",
@@ -193,7 +137,6 @@ firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
-
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
@@ -204,24 +147,19 @@ let unsubscribeProfile = null;
 $("loginBtn").onclick = async function(){
 
  try{
-
   $("loginBtn").disabled = true;
-  $("loginMessage").textContent = "Connecting...";
+  $("loginMessage").textContent = "Connecting to Google...";
 
   const provider = new firebase.auth.GoogleAuthProvider();
-
   await auth.signInWithPopup(provider);
 
  }catch(error){
-
   $("loginMessage").textContent = error.message;
   $("loginBtn").disabled = false;
-
  }
-
 };
 
-// AUTH STATE
+// AUTHENTICATION
 
 auth.onAuthStateChanged(async function(user){
 
@@ -233,11 +171,10 @@ auth.onAuthStateChanged(async function(user){
  currentUser = user;
 
  if(!user){
-
   $("loginBox").style.display = "block";
   $("dashboard").style.display = "none";
   $("loginBtn").disabled = false;
-
+  $("loginMessage").textContent = "";
   return;
  }
 
@@ -254,7 +191,7 @@ auth.onAuthStateChanged(async function(user){
 
  try{
 
-  // CREATE NEW PLAYER ONLY ONCE
+  // CREATE PROFILE ONLY IF MISSING
 
   await db.runTransaction(async function(transaction){
 
@@ -263,7 +200,6 @@ auth.onAuthStateChanged(async function(user){
    if(!doc.exists){
 
     transaction.set(playerRef,{
-
      uid:user.uid,
      email:user.email || "",
      name:user.displayName || "Player",
@@ -274,17 +210,15 @@ auth.onAuthStateChanged(async function(user){
      freeFireUID:"",
      createdAt:
       firebase.firestore.FieldValue.serverTimestamp()
-
     });
 
    }
-
   });
 
   if(!auth.currentUser ||
      auth.currentUser.uid !== user.uid) return;
 
-  // LIVE PLAYER DATA
+  // LIVE PROFILE LISTENER
 
   unsubscribeProfile = playerRef.onSnapshot(
    function(doc){
@@ -295,24 +229,22 @@ auth.onAuthStateChanged(async function(user){
 
     $("playerName").textContent = data.name || "Player";
     $("coins").textContent = data.coins ?? 0;
-
     $("nickname").value = data.nickname || "";
     $("freeFireUID").value = data.freeFireUID || "";
 
-    $("profileMessage").textContent = "Profile loaded successfully.";
+    $("profileMessage").textContent =
+     "Profile loaded successfully.";
 
    },
    function(error){
-
-    $("profileMessage").textContent = error.message;
-
+    $("profileMessage").textContent =
+     "Database error: " + error.message;
    }
   );
 
  }catch(error){
-
-  $("profileMessage").textContent = error.message;
-
+  $("profileMessage").textContent =
+   "Error: " + error.message;
  }
 
 });
@@ -327,18 +259,14 @@ $("saveBtn").onclick = async function(){
  const freeFireUID = $("freeFireUID").value.trim();
 
  if(!nickname || !freeFireUID){
-
   $("profileMessage").textContent =
    "Please enter both fields.";
-
   return;
  }
 
  if(!/^\d{5,20}$/.test(freeFireUID)){
-
   $("profileMessage").textContent =
    "Enter a valid Free Fire UID.";
-
   return;
  }
 
@@ -347,17 +275,17 @@ $("saveBtn").onclick = async function(){
   $("saveBtn").disabled = true;
   $("profileMessage").textContent = "Saving profile...";
 
-  await db.collection("players")
-   .doc(currentUser.uid)
-   .update({
+  const userUID = currentUser.uid;
 
-    nickname:nickname,
-    freeFireUID:freeFireUID,
+  await db.collection("players").doc(userUID).update({
 
-    updatedAt:
-     firebase.firestore.FieldValue.serverTimestamp()
+   nickname:nickname,
+   freeFireUID:freeFireUID,
 
-   });
+   updatedAt:
+    firebase.firestore.FieldValue.serverTimestamp()
+
+  });
 
   $("profileMessage").textContent =
    "Profile saved successfully!";
@@ -368,9 +296,7 @@ $("saveBtn").onclick = async function(){
    "Save failed: " + error.message;
 
  }finally{
-
   $("saveBtn").disabled = false;
-
  }
 
 };
@@ -389,14 +315,11 @@ $("logoutBtn").onclick = async function(){
   await auth.signOut();
 
  }catch(error){
-
   alert(error.message);
-
  }
 
 };
 
 </script>
-
 </body>
 </html>
