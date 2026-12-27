@@ -3,11 +3,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GT FIRE X</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080d18;color:white;font-family:Arial,sans-serif;padding:15px}
+body{background:#080d18;color:#fff;font-family:Arial,sans-serif;padding:15px}
 header,.card{background:#111b2e;padding:16px;border-radius:12px;margin:12px 0;border:1px solid #26344d}
 header{text-align:center}
 h1{color:#ff6b00}
@@ -21,7 +21,7 @@ input,select{width:100%;padding:13px;margin:7px 0;background:#080d18;border:1px 
 button{width:100%;padding:13px;margin:7px 0;background:#ff6b00;color:white;border:0;border-radius:8px;font-weight:bold;font-size:15px}
 button:disabled{opacity:.5}
 .secondary{background:#26344d}
-.hidden{display:none}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -111,7 +111,7 @@ button:disabled{opacity:.5}
 <input id="roomID" placeholder="Room ID">
 <input id="roomPassword" placeholder="Room Password">
 <button id="uploadRoomBtn">UPLOAD ROOM DETAILS</button>
-<p class="small">Details are sent only to registered players.</p>
+<p class="small">Details are sent to registered players.</p>
 </div>
 
 <div class="card">
@@ -135,6 +135,8 @@ button:disabled{opacity:.5}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
+"use strict";
+
 const firebaseConfig = {
  apiKey:"AIzaSyBw4emD4H92QpfISzeITZruNEY44wfmYGM",
  authDomain:"gt-fire-x.firebaseapp.com",
@@ -149,21 +151,24 @@ firebase.initializeApp(firebaseConfig);
 
 const auth=firebase.auth();
 const db=firebase.firestore();
-const ADMIN_UID="UJBBWUWCoGe54hpKmxrFinzftvN7";
 
+const ADMIN_UID="UJBBWUWCoGe54hpKmxrFinzftvN7";
 const $=id=>document.getElementById(id);
+
 let currentUser=null;
 let playerData={};
 let playerUnsub=null;
+let authStarted=false;
 
 function errorText(e){
- return (e.code||"Error")+": "+e.message;
+ return (e.code||"Error")+": "+(e.message||"Unknown error");
 }
+
 function adminMessage(t){
  $("adminStatus").textContent=t;
 }
 
-/* GOOGLE LOGIN - MOBILE REDIRECT */
+/* GOOGLE LOGIN */
 $("loginBtn").addEventListener("click",async()=>{
  try{
   $("loginBtn").disabled=true;
@@ -173,16 +178,15 @@ $("loginBtn").addEventListener("click",async()=>{
   provider.setCustomParameters({prompt:"select_account"});
 
   await auth.signInWithRedirect(provider);
-
  }catch(e){
   $("loginStatus").textContent=errorText(e);
   $("loginBtn").disabled=false;
  }
 });
 
-/* CHECK REDIRECT RESULT */
+/* REDIRECT RESULT */
 auth.getRedirectResult().then(result=>{
- if(result.user){
+ if(result && result.user){
   $("loginStatus").textContent="Google Login Successful!";
  }
 }).catch(e=>{
@@ -309,25 +313,30 @@ $("saveBtn").onclick=async()=>{
   $("profileStatus").textContent="Nickname and UID required.";
   return;
  }
+
  if(!/^[0-9]{5,20}$/.test(ffuid)){
   $("profileStatus").textContent="Enter valid numeric Free Fire UID.";
   return;
  }
+
  if(playerData.status==="banned"){
   $("profileStatus").textContent="Account banned.";
   return;
  }
 
  $("saveBtn").disabled=true;
+
  try{
   await db.collection("players").doc(currentUser.uid).update({
-   nickname,freeFireUID:ffuid,
+   nickname: nickname,
+   freeFireUID: ffuid,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   $("profileStatus").textContent="Profile saved successfully!";
  }catch(e){
   $("profileStatus").textContent=errorText(e);
  }
+
  $("saveBtn").disabled=playerData.status==="banned";
 };
 
@@ -374,13 +383,15 @@ async function loadTournaments(){
  }
 }
 
-/* JOIN */
+/* JOIN TOURNAMENT */
 async function joinTournament(id,t,btn){
  if(!currentUser)return;
+
  if(playerData.status==="banned"){
   alert("Account banned.");
   return;
  }
+
  if(!playerData.nickname||!playerData.freeFireUID){
   alert("Save your profile first.");
   return;
@@ -411,6 +422,7 @@ async function joinTournament(id,t,btn){
   alert("Tournament registration successful!");
   btn.textContent="JOINED";
   loadMyTournaments();
+
  }catch(e){
   alert(errorText(e));
   btn.disabled=false;
@@ -421,6 +433,7 @@ async function joinTournament(id,t,btn){
 /* MY TOURNAMENTS */
 async function loadMyTournaments(){
  if(!currentUser)return;
+
  const box=$("myTournaments");
  box.textContent="Loading...";
 
@@ -429,6 +442,7 @@ async function loadMyTournaments(){
    .where("uid","==",currentUser.uid).get();
 
   box.innerHTML="";
+
   if(snap.empty){
    box.textContent="No tournaments joined yet.";
    return;
@@ -455,8 +469,10 @@ async function loadMyTournaments(){
      " | Password: "+(r.roomPassword||"");
     card.append(room);
    }
+
    box.append(card);
   });
+
  }catch(e){
   box.textContent=errorText(e);
  }
@@ -465,6 +481,7 @@ async function loadMyTournaments(){
 /* NOTIFICATIONS */
 async function loadMyNotifications(){
  if(!currentUser)return;
+
  const box=$("myNotifications");
  box.textContent="Loading...";
 
@@ -473,6 +490,7 @@ async function loadMyNotifications(){
    .where("uid","==",currentUser.uid).get();
 
   box.innerHTML="";
+
   if(snap.empty){
    box.textContent="No notifications.";
    return;
@@ -493,6 +511,7 @@ async function loadMyNotifications(){
    card.append(title,msg);
    box.append(card);
   });
+
  }catch(e){
   box.textContent="Notification error: "+errorText(e);
  }
@@ -506,10 +525,12 @@ async function loadAdminStats(){
    db.collection("tournaments").get(),
    db.collection("registrations").get()
   ]);
+
   $("adminStats").textContent=
    "Players: "+results[0].size+
    " | Tournaments: "+results[1].size+
    " | Registrations: "+results[2].size;
+
  }catch(e){
   $("adminStats").textContent=errorText(e);
  }
@@ -518,19 +539,24 @@ async function loadAdminStats(){
 /* LOAD PLAYER */
 $("loadPlayerBtn").onclick=async()=>{
  const uid=$("adminPlayerUID").value.trim();
+
  if(!uid)return adminMessage("Enter Player UID.");
 
  try{
   const snap=await db.collection("players").doc(uid).get();
+
   if(!snap.exists){
    $("adminPlayerInfo").textContent="Player not found.";
    return;
   }
+
   const p=snap.data();
+
   $("adminPlayerInfo").textContent=
    "Name: "+(p.nickname||p.name||"Player")+
    " | Coins: "+(p.coins||0)+
    " | Status: "+(p.status||"active");
+
  }catch(e){
   adminMessage(errorText(e));
  }
@@ -541,16 +567,20 @@ async function changeCoins(direction){
  const uid=$("adminPlayerUID").value.trim();
  const amount=Number($("coinAmount").value);
 
- if(!uid||!Number.isFinite(amount)||amount<=0)
+ if(!uid||!Number.isFinite(amount)||amount<=0){
   return adminMessage("Enter valid UID and amount.");
+ }
 
  try{
   const ref=db.collection("players").doc(uid);
+
   await db.runTransaction(async tx=>{
    const snap=await tx.get(ref);
+
    if(!snap.exists)throw new Error("Player not found.");
 
    const next=Number(snap.data().coins||0)+direction*amount;
+
    if(next<0)throw new Error("Not enough coins.");
 
    tx.update(ref,{
@@ -558,29 +588,37 @@ async function changeCoins(direction){
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
    });
   });
+
   adminMessage("Coins updated successfully.");
   $("loadPlayerBtn").click();
+
  }catch(e){
   adminMessage(errorText(e));
  }
 }
+
 $("addCoinsBtn").onclick=()=>changeCoins(1);
 $("deductCoinsBtn").onclick=()=>changeCoins(-1);
 
 /* BAN / UNBAN */
 $("banPlayerBtn").onclick=async()=>{
  const uid=$("adminPlayerUID").value.trim();
+
  if(!uid)return adminMessage("Enter Player UID.");
 
  try{
   const ref=db.collection("players").doc(uid);
   const snap=await ref.get();
+
   if(!snap.exists)throw new Error("Player not found.");
 
   const next=snap.data().status==="banned"?"active":"banned";
+
   await ref.update({status:next});
+
   adminMessage("Player status: "+next);
   $("loadPlayerBtn").click();
+
  }catch(e){
   adminMessage(errorText(e));
  }
@@ -594,18 +632,20 @@ $("createTournamentBtn").onclick=async()=>{
  const slots=Number($("newTournamentSlots").value||0);
 
  if(!title)return adminMessage("Tournament name required.");
- if(fee<0||prize<0||slots<1)
+
+ if(fee<0||prize<0||slots<1){
   return adminMessage("Enter valid tournament details.");
+ }
 
  try{
   await db.collection("tournaments").add({
-   title,
+   title:title,
    game:"Free Fire",
    map:$("newTournamentMap").value.trim(),
    mode:$("newTournamentMode").value,
    entryFee:fee,
    prizePool:prize,
-   slots,
+   slots:slots,
    date:$("newTournamentDate").value,
    createdBy:currentUser.uid,
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
@@ -613,14 +653,19 @@ $("createTournamentBtn").onclick=async()=>{
 
   adminMessage("Tournament created successfully.");
 
-  ["newTournamentTitle","newTournamentMap",
-   "newTournamentFee","newTournamentPrize",
-   "newTournamentSlots","newTournamentDate"
+  [
+   "newTournamentTitle",
+   "newTournamentMap",
+   "newTournamentFee",
+   "newTournamentPrize",
+   "newTournamentSlots",
+   "newTournamentDate"
   ].forEach(id=>$(id).value="");
 
   loadTournaments();
   loadAdminTournaments();
   loadAdminStats();
+
  }catch(e){
   adminMessage(errorText(e));
  }
@@ -655,6 +700,7 @@ async function loadAdminTournaments(){
 
    del.onclick=async()=>{
     if(!confirm("Delete tournament?"))return;
+
     try{
      await doc.ref.delete();
      adminMessage("Tournament deleted.");
@@ -669,6 +715,7 @@ async function loadAdminTournaments(){
    card.append(title,del);
    box.append(card);
   });
+
  }catch(e){
   box.textContent=errorText(e);
  }
@@ -701,28 +748,35 @@ async function loadAdminRegistrations(){
 
    const approve=document.createElement("button");
    approve.textContent="APPROVE";
+
    approve.onclick=async()=>{
     try{
      await doc.ref.update({status:"approved"});
      adminMessage("Registration approved.");
      loadAdminRegistrations();
-    }catch(e){adminMessage(errorText(e));}
+    }catch(e){
+     adminMessage(errorText(e));
+    }
    };
 
    const reject=document.createElement("button");
    reject.className="secondary";
    reject.textContent="REJECT";
+
    reject.onclick=async()=>{
     try{
      await doc.ref.update({status:"rejected"});
      adminMessage("Registration rejected.");
      loadAdminRegistrations();
-    }catch(e){adminMessage(errorText(e));}
+    }catch(e){
+     adminMessage(errorText(e));
+    }
    };
 
    card.append(info,approve,reject);
    box.append(card);
   });
+
  }catch(e){
   box.textContent=errorText(e);
  }
@@ -734,8 +788,9 @@ $("uploadRoomBtn").onclick=async()=>{
  const roomID=$("roomID").value.trim();
  const roomPassword=$("roomPassword").value.trim();
 
- if(!tournamentID||!roomID||!roomPassword)
+ if(!tournamentID||!roomID||!roomPassword){
   return adminMessage("Fill all room details.");
+ }
 
  try{
   const snap=await db.collection("registrations")
@@ -744,28 +799,19 @@ $("uploadRoomBtn").onclick=async()=>{
   if(snap.empty)throw new Error("No registered players found.");
 
   const docs=snap.docs;
-  for(let i=0;i<docs.length;i+=400){
+
+  /* Two writes per player: keep each batch below 500 writes */
+  for(let i=0;i<docs.length;i+=200){
    const batch=db.batch();
-   docs.slice(i,i+400).forEach(doc=>{
-    batch.update(doc.ref,{roomID,roomPassword});
+
+   docs.slice(i,i+200).forEach(doc=>{
+    batch.update(doc.ref,{roomID:roomID,roomPassword:roomPassword});
+
     const nref=db.collection("notifications").doc();
+
     batch.set(nref,{
      uid:doc.data().uid,
      title:"Room Details Available",
      message:"Tournament: "+(doc.data().tournamentTitle||"Tournament")+
       " | Room ID: "+roomID+" | Password: "+roomPassword,
-     createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-   });
-   await batch.commit();
-  }
-
-  adminMessage("Room details saved and notifications created.");
-  loadMyNotifications();
- }catch(e){
-  adminMessage(errorText(e));
- }
-};
-
-/* LOGOUT */
-$("logoutBtn
+     cr
