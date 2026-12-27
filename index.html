@@ -814,4 +814,30 @@ $("uploadRoomBtn").onclick=async()=>{
      title:"Room Details Available",
      message:"Tournament: "+(doc.data().tournamentTitle||"Tournament")+
       " | Room ID: "+roomID+" | Password: "+roomPassword,
-     cr
+     
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+   });
+
+   await batch.commit();
+  }
+
+  adminMessage("Room details saved and notifications created.");
+  loadMyNotifications();
+
+ }catch(e){
+  adminMessage(errorText(e));
+ }
+};
+
+/* LOGOUT */
+$("logoutBtn").onclick=()=>{
+ auth.signOut().catch(e=>{
+  alert(errorText(e));
+ });
+};
+
+</script>
+</body>
+</html>
+
