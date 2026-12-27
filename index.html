@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GT FIRE X</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#080d18;color:white;font-family:Arial,sans-serif;padding:16px}
@@ -13,13 +14,14 @@ h1{color:#ff9d00}
 .card{background:#111b2e;padding:18px;margin-top:15px;border-radius:12px}
 input,button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px}
 input{background:#202c40;color:white}
-button{background:#ff8c00;color:white;font-weight:bold}
+button{background:#ff8c00;color:white;font-weight:bold;cursor:pointer}
 button.secondary{background:#263750}
 .hidden{display:none}
 .small{color:#aab6c8;font-size:13px;margin-top:8px}
 .stat{display:flex;justify-content:space-between;margin:12px 0}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -35,10 +37,16 @@ button.secondary{background:#263750}
 </div>
 
 <div id="dashboard" class="hidden">
+
 <div class="card">
 <h2>PLAYER DASHBOARD</h2>
 <p id="playerName"></p>
-<div class="stat"><span>My Coins</span><b id="coins">0</b></div>
+
+<div class="stat">
+<span>My Coins</span>
+<b id="coins">0</b>
+</div>
+
 <button onclick="show('wallet')">MY WALLET</button>
 <button onclick="show('matches')">TOURNAMENTS</button>
 <button onclick="logout()" class="secondary">LOGOUT</button>
@@ -56,6 +64,7 @@ button.secondary{background:#263750}
 <h2>TOURNAMENTS</h2>
 <div id="matchList">Loading tournaments...</div>
 </div>
+
 </div>
 
 <div id="admin" class="card hidden">
@@ -69,131 +78,242 @@ button.secondary{background:#263750}
 </div>
 
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
-getAuth,GoogleAuthProvider,signInWithPopup,
-onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+getAuth,
+GoogleAuthProvider,
+signInWithPopup,
+onAuthStateChanged,
+signOut
+}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-getFirestore,doc,getDoc,setDoc,
-collection,addDoc,getDocs,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+getFirestore,
+doc,
+getDoc,
+setDoc,
+collection,
+addDoc,
+getDocs,
+serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-// PUT YOUR FIREBASE CONFIG HERE
+// GT FIRE X - REAL FIREBASE CONFIG
+
 const firebaseConfig = {
-apiKey:"YOUR_API_KEY",
-authDomain:"YOUR_PROJECT.firebaseapp.com",
-projectId:"YOUR_PROJECT_ID",
-storageBucket:"YOUR_PROJECT.firebasestorage.app",
-messagingSenderId:"YOUR_SENDER_ID",
-appId:"YOUR_APP_ID"
+  apiKey: "AIzaSyBw4emD4H92QpfISzeITZruNEY44wfmYGM",
+  authDomain: "gt-fire-x.firebaseapp.com",
+  projectId: "gt-fire-x",
+  storageBucket: "gt-fire-x.firebasestorage.app",
+  messagingSenderId: "1058057314288",
+  appId: "1:1058057314288:web:5fefc582c4cbf3e0fe0735",
+  measurementId: "G-B1593V9YJS"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+// INITIALIZE FIREBASE
 
-let currentUser=null;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const $=id=>document.getElementById(id);
+let currentUser = null;
 
-window.show=id=>{
-["wallet","matches"].forEach(x=>$(x).classList.add("hidden"));
-$(id).classList.remove("hidden");
+const $ = id => document.getElementById(id);
+
+// PAGE NAVIGATION
+
+window.show = id => {
+  ["wallet","matches"].forEach(x =>
+    $(x).classList.add("hidden")
+  );
+
+  $(id).classList.remove("hidden");
 };
 
-$("googleLogin").onclick=async()=>{
-try{
-$("loginMessage").textContent="Logging in...";
-const provider=new GoogleAuthProvider();
-await signInWithPopup(auth,provider);
-}catch(e){
-$("loginMessage").textContent=e.message;
-}
+// GOOGLE LOGIN
+
+$("googleLogin").onclick = async () => {
+  try {
+    $("loginMessage").textContent = "Logging in...";
+
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+      prompt: "select_account"
+    });
+
+    await signInWithPopup(auth, provider);
+
+    $("loginMessage").textContent = "Login successful!";
+
+  } catch(e) {
+    $("loginMessage").textContent =
+      "Firebase Error: " + e.code + " - " + e.message;
+
+    console.error(e);
+  }
 };
 
-onAuthStateChanged(auth,async user=>{
-currentUser=user;
-if(!user){
-$("login").classList.remove("hidden");
-$("dashboard").classList.add("hidden");
-return;
-}
-$("login").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-$("playerName").textContent=user.displayName;
-await setDoc(doc(db,"players",user.uid),{
-name:user.displayName,
-email:user.email
-},{merge:true});
-const snap=await getDoc(doc(db,"players",user.uid));
-$("coins").textContent=snap.data()?.coins||0;
-loadMatches();
+// AUTH STATE
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  if(!user) {
+    $("login").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    return;
+  }
+
+  $("login").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  $("playerName").textContent = user.displayName || "Player";
+
+  try {
+    const playerRef = doc(db,"players",user.uid);
+    const snap = await getDoc(playerRef);
+
+    if(!snap.exists()) {
+      await setDoc(playerRef,{
+        name:user.displayName || "Player",
+        email:user.email,
+        coins:0,
+        createdAt:serverTimestamp()
+      });
+    }
+
+    const updatedSnap = await getDoc(playerRef);
+
+    $("coins").textContent =
+      updatedSnap.data()?.coins || 0;
+
+    loadMatches();
+
+  } catch(e) {
+    console.error(e);
+    alert("Player data error: " + e.message);
+  }
 });
 
-window.logout=()=>signOut(auth);
+// LOGOUT
 
-async function loadMatches(){
-const result=await getDocs(collection(db,"matches"));
-$("matchList").innerHTML="";
-result.forEach(d=>{
-const m=d.data();
-const div=document.createElement("div");
-div.className="card";
-const title=document.createElement("h3");
-title.textContent=m.name;
-const info=document.createElement("p");
-info.textContent="Entry Fee: ₹"+m.entryFee+
-" | Slots: "+m.slots;
-const btn=document.createElement("button");
-btn.textContent="JOIN MATCH";
-btn.onclick=()=>joinMatch(d.id,m);
-div.append(title,info,btn);
-$("matchList").append(div);
-});
+window.logout = () => signOut(auth);
+
+// LOAD TOURNAMENTS
+
+async function loadMatches() {
+  try {
+    const result = await getDocs(collection(db,"matches"));
+
+    $("matchList").innerHTML = "";
+
+    if(result.empty) {
+      $("matchList").textContent = "No tournaments available.";
+      return;
+    }
+
+    result.forEach(d => {
+      const m = d.data();
+
+      const div = document.createElement("div");
+      div.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = m.name || "Tournament";
+
+      const info = document.createElement("p");
+
+      info.textContent =
+        "Entry Fee: ₹" + m.entryFee +
+        " | Slots: " + m.slots;
+
+      const btn = document.createElement("button");
+      btn.textContent = "JOIN MATCH";
+
+      btn.onclick = () => joinMatch(d.id,m);
+
+      div.append(title,info,btn);
+
+      $("matchList").append(div);
+    });
+
+  } catch(e) {
+    $("matchList").textContent = e.message;
+  }
 }
 
-async function joinMatch(id,m){
-if(!currentUser)return;
-try{
-const playerRef=doc(db,"players",currentUser.uid);
-const snap=await getDoc(playerRef);
-const coins=snap.data()?.coins||0;
-if(coins<m.entryFee){
-alert("Not enough coins");
-return;
-}
-alert("Registration requires secure server-side transaction setup.");
-}catch(e){alert(e.message);}
+// JOIN MATCH
+
+async function joinMatch(id,m) {
+  if(!currentUser) return;
+
+  try {
+    const playerRef = doc(db,"players",currentUser.uid);
+
+    const snap = await getDoc(playerRef);
+
+    const coins = snap.data()?.coins || 0;
+
+    if(coins < m.entryFee) {
+      alert("Not enough coins");
+      return;
+    }
+
+    alert("Secure tournament registration is not configured yet.");
+
+  } catch(e) {
+    alert(e.message);
+  }
 }
 
-window.requestPayment=async()=>{
-const amount=Number($("amount").value);
-if(!Number.isFinite(amount)||amount<20){
-$("paymentMessage").textContent="Minimum amount ₹20";
-return;
-}
-$("paymentMessage").textContent=
-"Payment gateway verification is not configured. No coins were added.";
+// ADD COINS
+
+window.requestPayment = async () => {
+  const amount = Number($("amount").value);
+
+  if(!Number.isFinite(amount) || amount < 20) {
+    $("paymentMessage").textContent =
+      "Minimum amount ₹20";
+    return;
+  }
+
+  $("paymentMessage").textContent =
+    "Payment Gateway is not configured. No coins added.";
 };
 
-window.createMatch=async()=>{
-try{
-if(!currentUser)throw Error("Login required");
-await addDoc(collection(db,"matches"),{
-name:$("matchName").value,
-entryFee:Number($("entryFee").value),
-slots:Number($("slots").value),
-time:$("matchTime").value,
-createdAt:serverTimestamp()
-});
-$("adminMessage").textContent="Match created";
-loadMatches();
-}catch(e){$("adminMessage").textContent=e.message;}
+// CREATE TOURNAMENT
+
+window.createMatch = async () => {
+  try {
+    if(!currentUser) {
+      throw Error("Login required");
+    }
+
+    await addDoc(collection(db,"matches"),{
+      name:$("matchName").value,
+      entryFee:Number($("entryFee").value),
+      slots:Number($("slots").value),
+      time:$("matchTime").value,
+      createdAt:serverTimestamp()
+    });
+
+    $("adminMessage").textContent =
+      "Tournament created.";
+
+    loadMatches();
+
+  } catch(e) {
+    $("adminMessage").textContent = e.message;
+  }
 };
+
 </script>
+
 </body>
 </html>
