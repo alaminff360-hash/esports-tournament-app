@@ -8,67 +8,89 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#080d18;color:#fff;font-family:Arial,sans-serif;padding:16px}
 header{background:#111b2e;padding:18px;border-radius:12px;margin-bottom:16px;text-align:center}
-h1{color:#ff6b00}
-h2{font-size:19px;margin:18px 0 12px}
+h1{color:#ff6b00}h2{font-size:19px;margin:18px 0 12px}h3{font-size:16px;margin:14px 0 8px}
 .card{background:#111b2e;padding:16px;border-radius:12px;margin:12px 0;border:1px solid #26344d}
-input{width:100%;padding:13px;margin:7px 0;background:#080d18;border:1px solid #34445f;border-radius:8px;color:white}
+input,select{width:100%;padding:13px;margin:7px 0;background:#080d18;border:1px solid #34445f;border-radius:8px;color:white}
 button{width:100%;padding:13px;margin:7px 0;background:#ff6b00;color:white;border:0;border-radius:8px;font-weight:bold;font-size:15px}
-button:disabled{opacity:.5}
-.secondary{background:#26344d}
-.small{color:#aab7ca;font-size:13px;line-height:1.7}
-.orange{color:#ff8a24}
-.hidden{display:none}
-.status{color:#70e6a0;font-size:13px;margin-top:8px}
+button:disabled{opacity:.5}.secondary{background:#26344d}.small{color:#aab7ca;font-size:13px;line-height:1.7}
+.orange{color:#ff8a24}.hidden{display:none}.status{color:#70e6a0;font-size:13px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:650px){.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-
-<header>
-<h1>🔥 GT FIRE X</h1>
-<p>FREE FIRE TOURNAMENT</p>
-</header>
+<header><h1>🔥 GT FIRE X</h1><p>FREE FIRE TOURNAMENT</p></header>
 
 <div id="loginBox" class="card">
-<h2>Player Login</h2>
-<p class="small">Google account দিয়ে Login করো।</p>
-<button id="loginBtn">LOGIN WITH GOOGLE</button>
-<p id="loginStatus" class="small"></p>
+<h2>Player Login</h2><p class="small">Google account দিয়ে Login করো।</p>
+<button id="loginBtn">LOGIN WITH GOOGLE</button><p id="loginStatus" class="small"></p>
 </div>
 
 <div id="app" class="hidden">
-
 <div class="card">
 <h2>PLAYER DASHBOARD</h2>
 <p class="small">Email: <span id="email"></span></p>
 <p class="small">Player UID: <span id="uid"></span></p>
 <p class="small">Coins: <span id="coins">0</span></p>
+<p id="playerAccountStatus" class="status"></p>
 </div>
 
 <div class="card">
 <h2>PLAYER PROFILE</h2>
 <input id="nickname" placeholder="Enter Nickname" maxlength="30">
 <input id="ffuid" placeholder="Enter Free Fire UID">
-<button id="saveBtn">SAVE PROFILE</button>
-<p id="profileStatus" class="status"></p>
+<button id="saveBtn">SAVE PROFILE</button><p id="profileStatus" class="status"></p>
 </div>
 
-<h2>🏆 AVAILABLE TOURNAMENTS</h2>
-<div id="tournamentList">
-<div class="card small">Loading tournaments...</div>
+<h2>🏆 AVAILABLE TOURNAMENTS</h2><div id="tournamentList"><div class="card small">Loading tournaments...</div></div>
+<h2>🎮 MY TOURNAMENTS</h2><div id="myTournaments"><div class="card small">No tournaments joined yet.</div></div>
+<h2>🔔 MY NOTIFICATIONS</h2><div id="myNotifications"><div class="card small">Loading notifications...</div></div>
+
+<div id="adminPanel" class="hidden">
+<header><h1>ADMIN PANEL</h1><p>GT FIRE X Management</p></header>
+<div class="card"><h2>Admin Dashboard</h2><p class="small" id="adminStats">Loading statistics...</p></div>
+
+<div class="card">
+<h2>Player Management</h2>
+<input id="adminPlayerUID" placeholder="Player UID">
+<button id="loadPlayerBtn">LOAD PLAYER</button>
+<p id="adminPlayerInfo" class="small"></p>
+<input id="coinAmount" type="number" min="1" placeholder="Coins Amount">
+<button id="addCoinsBtn">ADD COINS</button><button id="deductCoinsBtn" class="secondary">DEDUCT COINS</button>
+<button id="banPlayerBtn" class="secondary">BAN / UNBAN PLAYER</button>
 </div>
 
-<h2>🎮 MY TOURNAMENTS</h2>
-<div id="myTournaments">
-<div class="card small">No tournaments joined yet.</div>
+<div class="card">
+<h2>Create Tournament</h2>
+<input id="newTournamentTitle" placeholder="Tournament Name">
+<input id="newTournamentMap" placeholder="Map (Bermuda)">
+<select id="newTournamentMode"><option value="Solo">Solo</option><option value="Duo">Duo</option><option value="Squad">Squad</option></select>
+<input id="newTournamentFee" type="number" min="0" placeholder="Entry Fee Coins">
+<input id="newTournamentPrize" type="number" min="0" placeholder="Prize Pool Coins">
+<input id="newTournamentSlots" type="number" min="1" placeholder="Total Slots">
+<input id="newTournamentDate" type="datetime-local">
+<button id="createTournamentBtn">CREATE TOURNAMENT</button>
 </div>
 
+<div class="card">
+<h2>Room ID / Password</h2>
+<input id="roomTournamentID" placeholder="Tournament Document ID">
+<input id="roomID" placeholder="Room ID">
+<input id="roomPassword" placeholder="Room Password">
+<button id="uploadRoomBtn">UPLOAD ROOM DETAILS & IN-APP NOTIFICATIONS</button>
+<p class="small">Room details are saved to tournament and notification documents. This does not send operating-system push notifications.</p>
+</div>
+
+<div class="card"><h2>Registrations</h2><div id="adminRegistrationList" class="small">Loading...</div></div>
+<div class="card"><h2>Tournaments</h2><div id="adminTournamentList" class="small">Loading...</div></div>
+<p id="adminStatus" class="status"></p>
+</div>
 <button class="secondary" id="logoutBtn">LOGOUT</button>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
 <script>
 const firebaseConfig = {
  apiKey: "AIzaSyBw4emD4H92QpfISzeITZruNEY44wfmYGM",
@@ -79,230 +101,197 @@ const firebaseConfig = {
  appId: "1:1058057314288:web:ae37bc20b9c381a7fe0735",
  measurementId: "G-6Q4VG7PPB2"
 };
-
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
+const auth=firebase.auth(), db=firebase.firestore();
+let currentUser=null, playerData={}, tournamentCache={}, playerUnsub=null;
 
-let currentUser = null;
-let playerData = {};
-let tournamentCache = {};
+const $=id=>document.getElementById(id);
+function safeText(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function adminMessage(msg){$("adminStatus").textContent=msg;}
 
-const $ = id => document.getElementById(id);
-
-$("loginBtn").onclick = async () => {
- try {
-  $("loginStatus").textContent = "Opening Google Login...";
-  const provider = new firebase.auth.GoogleAuthProvider();
-  await auth.signInWithPopup(provider);
- } catch(e) {
-  $("loginStatus").textContent = e.message;
- }
+$("loginBtn").onclick=async()=>{
+ try{$("loginStatus").textContent="Opening Google Login...";await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}
+ catch(e){$("loginStatus").textContent=e.message;}
 };
 
-auth.onAuthStateChanged(async user => {
- if(!user) {
-  currentUser = null;
-  $("loginBox").classList.remove("hidden");
-  $("app").classList.add("hidden");
-  return;
- }
-
- currentUser = user;
- $("loginBox").classList.add("hidden");
- $("app").classList.remove("hidden");
- $("email").textContent = user.email || "";
- $("uid").textContent = user.uid;
-
- const ref = db.collection("players").doc(user.uid);
-
- try {
-  await db.runTransaction(async tx => {
-   const snap = await tx.get(ref);
-   if(!snap.exists) {
-    tx.set(ref,{
-     uid:user.uid,
-     email:user.email || "",
-     name:user.displayName || "Player",
-     photo:user.photoURL || "",
-     role:"player",
-     coins:0,
-     nickname:"",
-     freeFireUID:"",
-     createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-   }
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ if(playerUnsub){playerUnsub();playerUnsub=null;}
+ if(!user){$("loginBox").classList.remove("hidden");$("app").classList.add("hidden");return;}
+ $("loginBox").classList.add("hidden");$("app").classList.remove("hidden");
+ $("email").textContent=user.email||"";$("uid").textContent=user.uid;
+ const ref=db.collection("players").doc(user.uid);
+ try{
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(ref);
+   if(!snap.exists)tx.set(ref,{uid:user.uid,email:user.email||"",name:user.displayName||"Player",photo:user.photoURL||"",role:"player",coins:0,nickname:"",freeFireUID:"",status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   });
- } catch(e) {
-  $("profileStatus").textContent = "Profile error: " + e.message;
- }
-
- ref.onSnapshot(snap => {
-  if(!snap.exists) return;
-  playerData = snap.data();
-  $("nickname").value = playerData.nickname || "";
-  $("ffuid").value = playerData.freeFireUID || "";
-  $("coins").textContent = playerData.coins || 0;
- }, e => {
-  $("profileStatus").textContent = "Profile load error: " + e.message;
- });
-
- loadTournaments();
- loadMyTournaments();
+ }catch(e){$("profileStatus").textContent="Profile error: "+e.message;}
+ playerUnsub=ref.onSnapshot(snap=>{
+  if(!snap.exists)return;
+  playerData=snap.data();
+  $("nickname").value=playerData.nickname||"";$("ffuid").value=playerData.freeFireUID||"";
+  $("coins").textContent=Number(playerData.coins||0);
+  $("playerAccountStatus").textContent=playerData.status==="banned"?"Account is banned. Contact support.":"";
+  $("saveBtn").disabled=playerData.status==="banned";
+ },e=>$("profileStatus").textContent="Profile load error: "+e.message);
+ await checkAdmin();
+ loadTournaments();loadMyTournaments();loadMyNotifications();
 });
 
-$("saveBtn").onclick = async () => {
- if(!currentUser) return;
- const nickname = $("nickname").value.trim();
- const ffuid = $("ffuid").value.trim();
-
- if(!nickname || !ffuid) {
-  $("profileStatus").textContent = "Nickname and Free Fire UID required.";
-  return;
- }
- if(!/^[0-9]{5,20}$/.test(ffuid)) {
-  $("profileStatus").textContent = "Enter a valid numeric Free Fire UID.";
-  return;
- }
-
- $("saveBtn").disabled = true;
- try {
-  await db.collection("players").doc(currentUser.uid).update({
-   nickname:nickname,
-   freeFireUID:ffuid,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  $("profileStatus").textContent = "Profile saved successfully!";
- } catch(e) {
-  $("profileStatus").textContent = "Save failed: " + e.message;
- }
- $("saveBtn").disabled = false;
+$("saveBtn").onclick=async()=>{
+ if(!currentUser)return;
+ const nickname=$("nickname").value.trim(),ffuid=$("ffuid").value.trim();
+ if(!nickname||!ffuid){$("profileStatus").textContent="Nickname and Free Fire UID required.";return;}
+ if(!/^[0-9]{5,20}$/.test(ffuid)){$("profileStatus").textContent="Enter valid numeric Free Fire UID.";return;}
+ $("saveBtn").disabled=true;
+ try{await db.collection("players").doc(currentUser.uid).update({nickname,freeFireUID:ffuid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});$("profileStatus").textContent="Profile saved successfully!";}
+ catch(e){$("profileStatus").textContent="Save failed: "+e.message;}
+ $("saveBtn").disabled=playerData.status==="banned";
 };
 
-async function loadTournaments() {
- const box = $("tournamentList");
- box.innerHTML = '<div class="card small">Loading tournaments...</div>';
-
- try {
-  const snap = await db.collection("tournaments").get();
-  tournamentCache = {};
-  box.innerHTML = "";
-
-  if(snap.empty) {
-   box.innerHTML = '<div class="card small">No tournaments available yet. Please check again later.</div>';
-   return;
-  }
-
-  snap.forEach(doc => {
-   const t = doc.data();
-   tournamentCache[doc.id] = t;
-   const card = document.createElement("div");
-   card.className = "card";
-
-   const title = document.createElement("h2");
-   title.textContent = t.title || "Tournament";
-
-   const details = document.createElement("p");
-   details.className = "small";
-   details.textContent =
-    "Game: " + (t.game || "Free Fire") +
-    " | Map: " + (t.map || "Not set") +
-    " | Entry Fee: " + (t.entryFee ?? 0) +
-    " Coins | Prize: " + (t.prizePool ?? 0) +
-    " | Date: " + (t.date || "To be announced") +
-    " | Slots: " + (t.slots || "Not set");
-
-   const btn = document.createElement("button");
-   btn.textContent = "JOIN TOURNAMENT";
-   btn.onclick = () => joinTournament(doc.id, t, btn);
-
-   card.append(title, details, btn);
-   box.appendChild(card);
+async function loadTournaments(){
+ const box=$("tournamentList");box.innerHTML='<div class="card small">Loading...</div>';
+ try{
+  const snap=await db.collection("tournaments").get();tournamentCache={};box.innerHTML="";
+  if(snap.empty){box.innerHTML='<div class="card small">No tournaments available yet.</div>';return;}
+  snap.forEach(doc=>{
+   const t=doc.data();tournamentCache[doc.id]=t;
+   const card=document.createElement("div");card.className="card";
+   const title=document.createElement("h2");title.textContent=t.title||"Tournament";
+   const details=document.createElement("p");details.className="small";
+   details.textContent="Mode: "+(t.mode||"Solo")+" | Map: "+(t.map||"Not set")+" | Entry Fee: "+(t.entryFee??0)+" Coins | Prize: "+(t.prizePool??0)+" | Date: "+(t.date||"TBA")+" | Slots: "+(t.slots||"Not set");
+   const btn=document.createElement("button");btn.textContent="JOIN TOURNAMENT";btn.onclick=()=>joinTournament(doc.id,t,btn);
+   card.append(title,details,btn);box.appendChild(card);
   });
- } catch(e) {
-  box.innerHTML = '<div class="card small">Could not load tournaments: ' + safeText(e.message) + '</div>';
- }
+ }catch(e){box.innerHTML='<div class="card small">Could not load tournaments: '+safeText(e.message)+'</div>';}
 }
-
-async function joinTournament(id, tournament, btn) {
- if(!currentUser) return;
- if(!playerData.nickname || !playerData.freeFireUID) {
-  alert("Please save your Player Profile first.");
-  return;
- }
-
- btn.disabled = true;
- btn.textContent = "Joining...";
-
- const regId = id + "_" + currentUser.uid;
- const regRef = db.collection("registrations").doc(regId);
-
- try {
-  await db.runTransaction(async tx => {
-   const old = await tx.get(regRef);
-   if(old.exists) throw new Error("You have already joined this tournament.");
-
-   tx.set(regRef,{
-    tournamentId:id,
-    tournamentTitle:tournament.title || "Tournament",
-    uid:currentUser.uid,
-    email:currentUser.email || "",
-    nickname:playerData.nickname,
-    freeFireUID:playerData.freeFireUID,
-    status:"registered",
-    joinedAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
+async function joinTournament(id,tournament,btn){
+ if(!currentUser)return;
+ if(playerData.status==="banned"){alert("Your account is banned.");return;}
+ if(!playerData.nickname||!playerData.freeFireUID){alert("Please save your Player Profile first.");return;}
+ btn.disabled=true;btn.textContent="Joining...";
+ const regRef=db.collection("registrations").doc(id+"_"+currentUser.uid);
+ try{
+  await db.runTransaction(async tx=>{
+   const old=await tx.get(regRef);if(old.exists)throw new Error("You have already joined this tournament.");
+   tx.set(regRef,{tournamentId:id,tournamentTitle:tournament.title||"Tournament",uid:currentUser.uid,email:currentUser.email||"",nickname:playerData.nickname,freeFireUID:playerData.freeFireUID,status:"registered",joinedAt:firebase.firestore.FieldValue.serverTimestamp()});
   });
-
-  alert("Tournament registration successful!");
-  loadMyTournaments();
-  btn.textContent = "JOINED";
- } catch(e) {
-  alert(e.message);
-  btn.disabled = false;
-  btn.textContent = "JOIN TOURNAMENT";
- }
+  alert("Tournament registration successful!");loadMyTournaments();btn.textContent="JOINED";
+ }catch(e){alert(e.message);btn.disabled=false;btn.textContent="JOIN TOURNAMENT";}
 }
-
-async function loadMyTournaments() {
- if(!currentUser) return;
- const box = $("myTournaments");
- box.innerHTML = '<div class="card small">Loading...</div>';
-
- try {
-  const snap = await db.collection("registrations")
-   .where("uid","==",currentUser.uid).get();
-
-  box.innerHTML = "";
-  if(snap.empty) {
-   box.innerHTML = '<div class="card small">No tournaments joined yet.</div>';
-   return;
-  }
-
-  snap.forEach(doc => {
-   const r = doc.data();
-   const card = document.createElement("div");
-   card.className = "card";
-   const title = document.createElement("h3");
-   title.textContent = r.tournamentTitle || "Tournament";
-   const info = document.createElement("p");
-   info.className = "small";
-   info.textContent = "Player: " + (r.nickname || "") + " | Status: " + (r.status || "registered");
+async function loadMyTournaments(){
+ if(!currentUser)return;const box=$("myTournaments");box.innerHTML='<div class="card small">Loading...</div>';
+ try{
+  const snap=await db.collection("registrations").where("uid","==",currentUser.uid).get();box.innerHTML="";
+  if(snap.empty){box.innerHTML='<div class="card small">No tournaments joined yet.</div>';return;}
+  snap.forEach(doc=>{const r=doc.data(),card=document.createElement("div");card.className="card";
+   const title=document.createElement("h3");title.textContent=r.tournamentTitle||"Tournament";
+   const info=document.createElement("p");info.className="small";info.textContent="Player: "+(r.nickname||"")+" | Status: "+(r.status||"registered");
    card.append(title,info);
+   if(r.roomID){const room=document.createElement("p");room.className="small";room.textContent="Room ID: "+r.roomID+" | Password: "+(r.roomPassword||"");card.appendChild(room);}
    box.appendChild(card);
   });
- } catch(e) {
-  box.innerHTML = '<div class="card small">Error: ' + safeText(e.message) + '</div>';
- }
+ }catch(e){box.innerHTML='<div class="card small">Error: '+safeText(e.message)+'</div>';}
+}
+async function loadMyNotifications(){
+ if(!currentUser)return;const box=$("myNotifications");box.innerHTML='<div class="card small">Loading...</div>';
+ try{
+  const snap=await db.collection("notifications").where("uid","==",currentUser.uid).get();box.innerHTML="";
+  if(snap.empty){box.innerHTML='<div class="card small">No notifications.</div>';return;}
+  snap.forEach(doc=>{const n=doc.data(),card=document.createElement("div");card.className="card";
+   const h=document.createElement("h3");h.textContent=n.title||"Notification";
+   const p=document.createElement("p");p.className="small";p.textContent=n.message||"";
+   card.append(h,p);box.appendChild(card);
+  });
+ }catch(e){box.innerHTML='<div class="card small">Notification load error: '+safeText(e.message)+'</div>';}
 }
 
-function safeText(s) {
- return String(s).replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+/* Admin authorization relies on Firestore admins/{authenticated UID} with role=admin.
+   Client-side checks are not a security boundary; Firestore Rules must enforce admin access. */
+async function checkAdmin(){
+ $("adminPanel").classList.add("hidden");
+ try{
+  const snap=await db.collection("admins").doc(currentUser.uid).get();
+  if(snap.exists&&snap.data().role==="admin"){
+   $("adminPanel").classList.remove("hidden");
+   loadAdminTournaments();loadAdminRegistrations();loadAdminStats();
+  }
+ }catch(e){adminMessage("Admin check failed: "+e.message);}
 }
-
-$("logoutBtn").onclick = () => auth.signOut();
+async function loadAdminStats(){
+ try{
+  const [p,t,r]=await Promise.all([db.collection("players").get(),db.collection("tournaments").get(),db.collection("registrations").get()]);
+  $("adminStats").textContent="Players: "+p.size+" | Tournaments: "+t.size+" | Registrations: "+r.size;
+ }catch(e){$("adminStats").textContent="Stats unavailable: "+e.message;}
+}
+$("loadPlayerBtn").onclick=async()=>{
+ const uid=$("adminPlayerUID").value.trim();if(!uid)return adminMessage("Enter Player UID");
+ try{const snap=await db.collection("players").doc(uid).get();if(!snap.exists){$("adminPlayerInfo").textContent="Player not found";return;}
+ const p=snap.data();$("adminPlayerInfo").textContent="Name: "+(p.nickname||p.name||"Player")+" | Coins: "+(p.coins||0)+" | Status: "+(p.status||"active");
+ }catch(e){adminMessage(e.message);}
+};
+async function changeCoins(direction){
+ const uid=$("adminPlayerUID").value.trim(),amount=Number($("coinAmount").value);
+ if(!uid||!Number.isFinite(amount)||amount<=0)return adminMessage("Enter valid UID and amount");
+ try{const ref=db.collection("players").doc(uid);await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)throw new Error("Player not found");const old=Number(snap.data().coins||0),next=old+direction*amount;if(next<0)throw new Error("Not enough coins");tx.update(ref,{coins:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
+ adminMessage("Coins updated. Refresh player info.");$("loadPlayerBtn").click();
+ }catch(e){adminMessage(e.message);}
+}
+$("addCoinsBtn").onclick=()=>changeCoins(1);$("deductCoinsBtn").onclick=()=>changeCoins(-1);
+$("banPlayerBtn").onclick=async()=>{
+ const uid=$("adminPlayerUID").value.trim();if(!uid)return adminMessage("Enter Player UID");
+ try{const ref=db.collection("players").doc(uid),snap=await ref.get();if(!snap.exists)throw new Error("Player not found");
+ const status=snap.data().status||"active";await ref.update({status:status==="banned"?"active":"banned",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ adminMessage(status==="banned"?"Player unbanned.":"Player banned.");$("loadPlayerBtn").click();
+ }catch(e){adminMessage(e.message);}
+};
+$("createTournamentBtn").onclick=async()=>{
+ const title=$("newTournamentTitle").value.trim();if(!title)return adminMessage("Tournament name required");
+ try{await db.collection("tournaments").add({title,game:"Free Fire",map:$("newTournamentMap").value.trim(),mode:$("newTournamentMode").value,entryFee:Number($("newTournamentFee").value||0),prizePool:Number($("newTournamentPrize").value||0),slots:Number($("newTournamentSlots").value||0),date:$("newTournamentDate").value,createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ adminMessage("Tournament created.");loadTournaments();loadAdminTournaments();loadAdminStats();
+ }catch(e){adminMessage(e.message);}
+};
+async function loadAdminTournaments(){
+ const box=$("adminTournamentList");box.innerHTML="Loading...";
+ try{const snap=await db.collection("tournaments").get();box.innerHTML="";
+ snap.forEach(doc=>{const card=document.createElement("div");card.className="card";const title=document.createElement("p");title.textContent=(doc.data().title||"Tournament")+" (ID: "+doc.id+")";
+ const del=document.createElement("button");del.textContent="DELETE TOURNAMENT";del.className="secondary";del.onclick=async()=>{if(!confirm("Delete tournament?"))return;try{await doc.ref.delete();adminMessage("Tournament deleted.");loadAdminTournaments();loadTournaments();loadAdminStats();}catch(e){adminMessage(e.message);}};
+ card.append(title,del);box.appendChild(card);});
+ if(snap.empty)box.textContent="No tournaments.";
+ }catch(e){box.textContent=e.message;}
+}
+async function loadAdminRegistrations(){
+ const box=$("adminRegistrationList");box.innerHTML="Loading...";
+ try{const snap=await db.collection("registrations").get();box.innerHTML="";
+ snap.forEach(doc=>{const r=doc.data(),card=document.createElement("div");card.className="card";
+ const info=document.createElement("p");info.textContent=(r.nickname||"Player")+" — "+(r.tournamentTitle||"Tournament")+" — "+(r.status||"registered")+" | UID: "+(r.uid||"");
+ const approve=document.createElement("button");approve.textContent="APPROVE";approve.onclick=async()=>{try{await doc.ref.update({status:"approved"});adminMessage("Registration approved.");loadAdminRegistrations();}catch(e){adminMessage(e.message);}};
+ const reject=document.createElement("button");reject.textContent="REJECT";reject.className="secondary";reject.onclick=async()=>{try{await doc.ref.update({status:"rejected"});adminMessage("Registration rejected.");loadAdminRegistrations();}catch(e){adminMessage(e.message);}};
+ card.append(info,approve,reject);box.appendChild(card);});
+ if(snap.empty)box.textContent="No registrations.";
+ }catch(e){box.textContent=e.message;}
+}
+$("uploadRoomBtn").onclick=async()=>{
+ const tournamentID=$("roomTournamentID").value.trim(),roomID=$("roomID").value.trim(),password=$("roomPassword").value.trim();
+ if(!tournamentID||!roomID||!password)return adminMessage("Fill all room fields");
+ try{
+  await db.collection("tournaments").doc(tournamentID).update({roomID,roomPassword:password,roomUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const regs=await db.collection("registrations").where("tournamentId","==",tournamentID).get();
+  const batches=[];let batch=db.batch(),count=0;
+  regs.forEach(doc=>{
+   const r=doc.data();
+   batch.update(doc.ref,{roomID,roomPassword:password});
+   batch.set(db.collection("notifications").doc(),{uid:r.uid,title:"GT FIRE X Match Room",message:"Room ID: "+roomID+" | Password: "+password+" | Match time: "+($("newTournamentDate").value||"See tournament details"),tournamentId:tournamentID,createdAt:firebase.firestore.FieldValue.serverTimestamp(),read:false});
+   count+=2;
+   if(count>=450){batches.push(batch);batch=db.batch();count=0;}
+  });
+  if(count>0)batches.push(batch);
+  for(const b of batches)await b.commit();
+  adminMessage("Room details saved and in-app notifications created for registered players.");loadMyTournaments();loadMyNotifications();
+ }catch(e){adminMessage(e.message);}
+};
+$("logoutBtn").onclick=()=>auth.signOut();
 </script>
 </body>
 </html>
