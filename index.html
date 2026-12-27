@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +20,7 @@ button:disabled{opacity:.5}
 .small{color:#aab7ca;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
 .hidden{display:none}
 .status{color:#70e6a0;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
-.danger{color:#ff7777}
+.error{color:#ff7777}
 </style>
 </head>
 <body>
@@ -30,7 +31,7 @@ button:disabled{opacity:.5}
 </header>
 
 <div id="loginBox" class="card">
-<h2>Player Login</h2>
+<h2>PLAYER LOGIN</h2>
 <p class="small">Google account দিয়ে Login করো।</p>
 <button id="loginBtn">LOGIN WITH GOOGLE</button>
 <p id="loginStatus" class="small"></p>
@@ -44,6 +45,7 @@ button:disabled{opacity:.5}
 <p class="small">Player UID: <span id="uid"></span></p>
 <p class="small">Coins: <span id="coins">0</span></p>
 <p id="playerAccountStatus" class="status"></p>
+<p id="adminCheckStatus" class="status">Checking Admin Access...</p>
 </div>
 
 <div class="card">
@@ -73,16 +75,16 @@ button:disabled{opacity:.5}
 
 <header>
 <h1>ADMIN PANEL</h1>
-<p>GT FIRE X Management</p>
+<p>GT FIRE X MANAGEMENT</p>
 </header>
 
 <div class="card">
-<h2>Admin Dashboard</h2>
-<p class="small" id="adminStats">Loading statistics...</p>
+<h2>ADMIN DASHBOARD</h2>
+<p id="adminStats" class="small">Loading statistics...</p>
 </div>
 
 <div class="card">
-<h2>Player Management</h2>
+<h2>PLAYER MANAGEMENT</h2>
 <input id="adminPlayerUID" placeholder="Player UID">
 <button id="loadPlayerBtn">LOAD PLAYER</button>
 <p id="adminPlayerInfo" class="small"></p>
@@ -93,7 +95,7 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
-<h2>Create Tournament</h2>
+<h2>CREATE TOURNAMENT</h2>
 <input id="newTournamentTitle" placeholder="Tournament Name">
 <input id="newTournamentMap" placeholder="Map (Bermuda)">
 <select id="newTournamentMode">
@@ -109,28 +111,28 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
-<h2>Room ID / Password</h2>
+<h2>ROOM ID / PASSWORD</h2>
 <input id="roomTournamentID" placeholder="Tournament Document ID">
 <input id="roomID" placeholder="Room ID">
 <input id="roomPassword" placeholder="Room Password">
-<button id="uploadRoomBtn">UPLOAD ROOM DETAILS & NOTIFICATIONS</button>
+<button id="uploadRoomBtn">UPLOAD ROOM DETAILS</button>
 <p class="small">Room details will be saved for registered players only.</p>
 </div>
 
 <div class="card">
-<h2>Registrations</h2>
+<h2>REGISTRATIONS</h2>
 <div id="adminRegistrationList" class="small">Loading...</div>
 </div>
 
 <div class="card">
-<h2>Tournaments</h2>
+<h2>TOURNAMENTS</h2>
 <div id="adminTournamentList" class="small">Loading...</div>
 </div>
 
 <p id="adminStatus" class="status"></p>
 </div>
 
-<button class="secondary" id="logoutBtn">LOGOUT</button>
+<button id="logoutBtn" class="secondary">LOGOUT</button>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -144,7 +146,7 @@ const firebaseConfig = {
  projectId: "gt-fire-x",
  storageBucket: "gt-fire-x.firebasestorage.app",
  messagingSenderId: "1058057314288",
- appId: "1:1058057314288:web:ae37bc20b9c381a7fe0735",
+ appId: "1:8057314288:web:ae37bc20b9c381a7fe0735",
  measurementId: "G-6Q4VG7PPB2"
 };
 
@@ -153,18 +155,20 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+const ADMIN_UID = "UJBBWUWCoGe54hpKmxrFinzftvN7";
+
 let currentUser = null;
 let playerData = {};
 let playerUnsub = null;
 
 const $ = id => document.getElementById(id);
 
-function adminMessage(message){
- $("adminStatus").textContent = message;
+function adminMessage(msg){
+ $("adminStatus").textContent = msg;
 }
 
-function errorText(error){
- return error.code ? error.code + " - " + error.message : error.message;
+function showError(error){
+ return (error.code || "Error") + ": " + error.message;
 }
 
 /* GOOGLE LOGIN */
@@ -172,8 +176,8 @@ $("loginBtn").onclick = async () => {
  try{
   $("loginStatus").textContent = "Opening Google Login...";
   await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
- }catch(error){
-  $("loginStatus").textContent = errorText(error);
+ }catch(e){
+  $("loginStatus").textContent = showError(e);
  }
 };
 
@@ -189,6 +193,7 @@ auth.onAuthStateChanged(async user => {
  if(!user){
   $("loginBox").classList.remove("hidden");
   $("app").classList.add("hidden");
+  $("adminPanel").classList.add("hidden");
   return;
  }
 
@@ -197,15 +202,16 @@ auth.onAuthStateChanged(async user => {
 
  $("email").textContent = user.email || "";
  $("uid").textContent = user.uid;
+ $("adminCheckStatus").textContent = "Checking Admin Access...";
 
  const playerRef = db.collection("players").doc(user.uid);
 
  try{
-  await db.runTransaction(async transaction => {
-   const snap = await transaction.get(playerRef);
+  await db.runTransaction(async tx => {
+   const snap = await tx.get(playerRef);
 
    if(!snap.exists){
-    transaction.set(playerRef,{
+    tx.set(playerRef,{
      uid:user.uid,
      email:user.email || "",
      name:user.displayName || "Player",
@@ -219,8 +225,8 @@ auth.onAuthStateChanged(async user => {
     });
    }
   });
- }catch(error){
-  $("profileStatus").textContent = "Profile error: " + errorText(error);
+ }catch(e){
+  $("profileStatus").textContent = "Profile error: " + showError(e);
  }
 
  playerUnsub = playerRef.onSnapshot(snap => {
@@ -234,16 +240,13 @@ auth.onAuthStateChanged(async user => {
 
   if(playerData.status === "banned"){
    $("playerAccountStatus").textContent = "Account is banned. Contact support.";
-   $("playerAccountStatus").classList.add("danger");
    $("saveBtn").disabled = true;
   }else{
    $("playerAccountStatus").textContent = "Account active.";
-   $("playerAccountStatus").classList.remove("danger");
    $("saveBtn").disabled = false;
   }
-
- },error => {
-  $("profileStatus").textContent = "Profile load error: " + errorText(error);
+ },e => {
+  $("profileStatus").textContent = "Profile error: " + showError(e);
  });
 
  await checkAdmin();
@@ -253,7 +256,44 @@ auth.onAuthStateChanged(async user => {
  loadMyNotifications();
 });
 
-/* SAVE PLAYER PROFILE */
+/* ADMIN LOGIN CHECK */
+async function checkAdmin(){
+ $("adminPanel").classList.add("hidden");
+ $("adminCheckStatus").textContent = "Checking Admin Access...";
+
+ if(!currentUser) return;
+
+ if(currentUser.uid !== ADMIN_UID){
+  $("adminCheckStatus").textContent = "PLAYER LOGIN - ADMIN ACCESS DENIED";
+  return;
+ }
+
+ try{
+  const snap = await db.collection("admins").doc(ADMIN_UID).get();
+
+  if(!snap.exists){
+   $("adminCheckStatus").textContent = "ADMIN DOCUMENT NOT FOUND";
+   return;
+  }
+
+  if(snap.data().role !== "admin"){
+   $("adminCheckStatus").textContent = "ADMIN ROLE NOT VERIFIED";
+   return;
+  }
+
+  $("adminPanel").classList.remove("hidden");
+  $("adminCheckStatus").textContent = "ADMIN LOGIN CONFIRMED ✓";
+
+  loadAdminStats();
+  loadAdminTournaments();
+  loadAdminRegistrations();
+
+ }catch(e){
+  $("adminCheckStatus").textContent = "ADMIN ERROR: " + showError(e);
+ }
+}
+
+/* SAVE PROFILE */
 $("saveBtn").onclick = async () => {
  if(!currentUser) return;
 
@@ -271,7 +311,7 @@ $("saveBtn").onclick = async () => {
  }
 
  if(playerData.status === "banned"){
-  $("profileStatus").textContent = "Your account is banned.";
+  $("profileStatus").textContent = "Account banned.";
   return;
  }
 
@@ -279,20 +319,20 @@ $("saveBtn").onclick = async () => {
 
  try{
   await db.collection("players").doc(currentUser.uid).update({
-   nickname:nickname,
+   nickname,
    freeFireUID:ffuid,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
 
   $("profileStatus").textContent = "Profile saved successfully!";
- }catch(error){
-  $("profileStatus").textContent = "Save failed: " + errorText(error);
+ }catch(e){
+  $("profileStatus").textContent = showError(e);
  }
 
  $("saveBtn").disabled = playerData.status === "banned";
 };
 
-/* LOAD TOURNAMENTS */
+/* TOURNAMENT LIST */
 async function loadTournaments(){
  const box = $("tournamentList");
  box.innerHTML = '<div class="card small">Loading...</div>';
@@ -302,26 +342,25 @@ async function loadTournaments(){
   box.innerHTML = "";
 
   if(snap.empty){
-   box.innerHTML = '<div class="card small">No tournaments available yet.</div>';
+   box.innerHTML = '<div class="card small">No tournaments available.</div>';
    return;
   }
 
   snap.forEach(doc => {
    const t = doc.data();
-
    const card = document.createElement("div");
    card.className = "card";
 
    const title = document.createElement("h2");
    title.textContent = t.title || "Tournament";
 
-   const details = document.createElement("p");
-   details.className = "small";
-   details.textContent =
+   const info = document.createElement("p");
+   info.className = "small";
+   info.textContent =
     "Mode: " + (t.mode || "Solo") +
     " | Map: " + (t.map || "Not set") +
     " | Entry Fee: " + (t.entryFee ?? 0) +
-    " Coins | Prize: " + (t.prizePool ?? 0) +
+    " | Prize: " + (t.prizePool ?? 0) +
     " | Date: " + (t.date || "TBA") +
     " | Slots: " + (t.slots || "Not set");
 
@@ -329,17 +368,17 @@ async function loadTournaments(){
    btn.textContent = "JOIN TOURNAMENT";
    btn.onclick = () => joinTournament(doc.id,t,btn);
 
-   card.append(title,details,btn);
+   card.append(title,info,btn);
    box.appendChild(card);
   });
 
- }catch(error){
-  box.textContent = "Could not load tournaments: " + errorText(error);
+ }catch(e){
+  box.textContent = "Tournament error: " + showError(e);
  }
 }
 
-/* JOIN TOURNAMENT */
-async function joinTournament(id,tournament,button){
+/* JOIN */
+async function joinTournament(id,t,btn){
  if(!currentUser) return;
 
  if(playerData.status === "banned"){
@@ -348,26 +387,23 @@ async function joinTournament(id,tournament,button){
  }
 
  if(!playerData.nickname || !playerData.freeFireUID){
-  alert("Please save your Player Profile first.");
+  alert("Save your Player Profile first.");
   return;
  }
 
- button.disabled = true;
- button.textContent = "Joining...";
+ btn.disabled = true;
+ btn.textContent = "Joining...";
 
- const regRef = db.collection("registrations").doc(id + "_" + currentUser.uid);
+ const ref = db.collection("registrations").doc(id + "_" + currentUser.uid);
 
  try{
-  await db.runTransaction(async transaction => {
-   const old = await transaction.get(regRef);
+  await db.runTransaction(async tx => {
+   const old = await tx.get(ref);
+   if(old.exists) throw new Error("Already joined this tournament.");
 
-   if(old.exists){
-    throw new Error("You have already joined this tournament.");
-   }
-
-   transaction.set(regRef,{
+   tx.set(ref,{
     tournamentId:id,
-    tournamentTitle:tournament.title || "Tournament",
+    tournamentTitle:t.title || "Tournament",
     uid:currentUser.uid,
     email:currentUser.email || "",
     nickname:playerData.nickname,
@@ -378,13 +414,13 @@ async function joinTournament(id,tournament,button){
   });
 
   alert("Tournament registration successful!");
-  button.textContent = "JOINED";
+  btn.textContent = "JOINED";
   loadMyTournaments();
 
- }catch(error){
-  alert(errorText(error));
-  button.disabled = false;
-  button.textContent = "JOIN TOURNAMENT";
+ }catch(e){
+  alert(showError(e));
+  btn.disabled = false;
+  btn.textContent = "JOIN TOURNAMENT";
  }
 }
 
@@ -408,7 +444,6 @@ async function loadMyTournaments(){
 
   snap.forEach(doc => {
    const r = doc.data();
-
    const card = document.createElement("div");
    card.className = "card";
 
@@ -433,12 +468,12 @@ async function loadMyTournaments(){
    box.appendChild(card);
   });
 
- }catch(error){
-  box.textContent = "Error: " + errorText(error);
+ }catch(e){
+  box.textContent = "Tournament error: " + showError(e);
  }
 }
 
-/* MY NOTIFICATIONS */
+/* NOTIFICATIONS */
 async function loadMyNotifications(){
  if(!currentUser) return;
 
@@ -458,62 +493,26 @@ async function loadMyNotifications(){
 
   snap.forEach(doc => {
    const n = doc.data();
-
    const card = document.createElement("div");
    card.className = "card";
 
    const title = document.createElement("h3");
    title.textContent = n.title || "Notification";
 
-   const message = document.createElement("p");
-   message.className = "small";
-   message.textContent = n.message || "";
+   const msg = document.createElement("p");
+   msg.className = "small";
+   msg.textContent = n.message || "";
 
-   card.append(title,message);
+   card.append(title,msg);
    box.appendChild(card);
   });
 
- }catch(error){
-  box.textContent = "Notification load error: " + errorText(error);
+ }catch(e){
+  box.textContent = "Notification error: " + showError(e);
  }
 }
 
-/* ADMIN CHECK */
-async function checkAdmin(){
- $("adminPanel").classList.add("hidden");
- $("playerAccountStatus").textContent = "Checking Admin Access...";
-
- try{
-  const snap = await db.collection("admins")
-   .doc(currentUser.uid).get();
-
-  if(!snap.exists){
-   $("playerAccountStatus").textContent =
-    "Player account active. Admin document not found for this UID.";
-   return;
-  }
-
-  if(snap.data().role === "admin"){
-   $("adminPanel").classList.remove("hidden");
-
-   $("playerAccountStatus").textContent = "Admin Access Successful!";
-
-   loadAdminTournaments();
-   loadAdminRegistrations();
-   loadAdminStats();
-
-  }else{
-   $("playerAccountStatus").textContent =
-    "Admin document found, but role is not admin.";
-  }
-
- }catch(error){
-  $("playerAccountStatus").textContent =
-   "Admin Error: " + errorText(error);
- }
-}
-
-/* ADMIN STATISTICS */
+/* ADMIN STATS */
 async function loadAdminStats(){
  try{
   const results = await Promise.all([
@@ -527,38 +526,36 @@ async function loadAdminStats(){
    " | Tournaments: " + results[1].size +
    " | Registrations: " + results[2].size;
 
- }catch(error){
-  $("adminStats").textContent = "Stats unavailable: " + errorText(error);
+ }catch(e){
+  $("adminStats").textContent = showError(e);
  }
 }
 
 /* LOAD PLAYER */
 $("loadPlayerBtn").onclick = async () => {
  const uid = $("adminPlayerUID").value.trim();
-
- if(!uid) return adminMessage("Enter Player UID");
+ if(!uid) return adminMessage("Enter Player UID.");
 
  try{
   const snap = await db.collection("players").doc(uid).get();
 
   if(!snap.exists){
-   $("adminPlayerInfo").textContent = "Player not found";
+   $("adminPlayerInfo").textContent = "Player not found.";
    return;
   }
 
   const p = snap.data();
-
   $("adminPlayerInfo").textContent =
    "Name: " + (p.nickname || p.name || "Player") +
    " | Coins: " + (p.coins || 0) +
    " | Status: " + (p.status || "active");
 
- }catch(error){
-  adminMessage(errorText(error));
+ }catch(e){
+  adminMessage(showError(e));
  }
 };
 
-/* ADD / DEDUCT COINS */
+/* COINS */
 async function changeCoins(direction){
  const uid = $("adminPlayerUID").value.trim();
  const amount = Number($("coinAmount").value);
@@ -570,18 +567,17 @@ async function changeCoins(direction){
  try{
   const ref = db.collection("players").doc(uid);
 
-  await db.runTransaction(async transaction => {
-   const snap = await transaction.get(ref);
-
+  await db.runTransaction(async tx => {
+   const snap = await tx.get(ref);
    if(!snap.exists) throw new Error("Player not found.");
 
    const oldCoins = Number(snap.data().coins || 0);
-   const newCoins = oldCoins + direction * amount;
+   const next = oldCoins + direction * amount;
 
-   if(newCoins < 0) throw new Error("Not enough coins.");
+   if(next < 0) throw new Error("Not enough coins.");
 
-   transaction.update(ref,{
-    coins:newCoins,
+   tx.update(ref,{
+    coins:next,
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
    });
   });
@@ -589,18 +585,17 @@ async function changeCoins(direction){
   adminMessage("Coins updated successfully.");
   $("loadPlayerBtn").click();
 
- }catch(error){
-  adminMessage(errorText(error));
+ }catch(e){
+  adminMessage(showError(e));
  }
 }
 
 $("addCoinsBtn").onclick = () => changeCoins(1);
 $("deductCoinsBtn").onclick = () => changeCoins(-1);
 
-/* BAN / UNBAN PLAYER */
+/* BAN PLAYER */
 $("banPlayerBtn").onclick = async () => {
  const uid = $("adminPlayerUID").value.trim();
-
  if(!uid) return adminMessage("Enter Player UID.");
 
  try{
@@ -609,47 +604,44 @@ $("banPlayerBtn").onclick = async () => {
 
   if(!snap.exists) throw new Error("Player not found.");
 
-  const oldStatus = snap.data().status || "active";
-  const newStatus = oldStatus === "banned" ? "active" : "banned";
+  const old = snap.data().status || "active";
+  const next = old === "banned" ? "active" : "banned";
 
   await ref.update({
-   status:newStatus,
+   status:next,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
 
-  adminMessage(newStatus === "banned" ? "Player banned." : "Player unbanned.");
+  adminMessage(next === "banned" ? "Player banned." : "Player unbanned.");
   $("loadPlayerBtn").click();
 
- }catch(error){
-  adminMessage(errorText(error));
+ }catch(e){
+  adminMessage(showError(e));
  }
 };
 
 /* CREATE TOURNAMENT */
 $("createTournamentBtn").onclick = async () => {
  const title = $("newTournamentTitle").value.trim();
- const map = $("newTournamentMap").value.trim();
  const fee = Number($("newTournamentFee").value || 0);
  const prize = Number($("newTournamentPrize").value || 0);
  const slots = Number($("newTournamentSlots").value || 0);
- const date = $("newTournamentDate").value;
 
  if(!title) return adminMessage("Tournament name required.");
-
  if(fee < 0 || prize < 0 || slots < 1){
-  return adminMessage("Enter valid fee, prize and slots.");
+  return adminMessage("Enter valid tournament details.");
  }
 
  try{
   await db.collection("tournaments").add({
-   title:title,
+   title,
    game:"Free Fire",
-   map:map,
+   map:$("newTournamentMap").value.trim(),
    mode:$("newTournamentMode").value,
    entryFee:fee,
    prizePool:prize,
-   slots:slots,
-   date:date,
+   slots,
+   date:$("newTournamentDate").value,
    createdBy:currentUser.uid,
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
@@ -667,12 +659,12 @@ $("createTournamentBtn").onclick = async () => {
   loadAdminTournaments();
   loadAdminStats();
 
- }catch(error){
-  adminMessage(errorText(error));
+ }catch(e){
+  adminMessage(showError(e));
  }
 };
 
-/* ADMIN TOURNAMENT LIST */
+/* ADMIN TOURNAMENTS */
 async function loadAdminTournaments(){
  const box = $("adminTournamentList");
  box.textContent = "Loading...";
@@ -692,26 +684,24 @@ async function loadAdminTournaments(){
 
    const title = document.createElement("p");
    title.className = "small";
-   title.textContent =
-    (doc.data().title || "Tournament") + " (ID: " + doc.id + ")";
+   title.textContent = (doc.data().title || "Tournament") +
+    " (ID: " + doc.id + ")";
 
    const del = document.createElement("button");
-   del.textContent = "DELETE TOURNAMENT";
    del.className = "secondary";
+   del.textContent = "DELETE TOURNAMENT";
 
    del.onclick = async () => {
-    if(!confirm("Delete this tournament?")) return;
+    if(!confirm("Delete tournament?")) return;
 
     try{
      await doc.ref.delete();
-
      adminMessage("Tournament deleted.");
      loadAdminTournaments();
      loadTournaments();
      loadAdminStats();
-
-    }catch(error){
-     adminMessage(errorText(error));
+    }catch(e){
+     adminMessage(showError(e));
     }
    };
 
@@ -719,8 +709,8 @@ async function loadAdminTournaments(){
    box.appendChild(card);
   });
 
- }catch(error){
-  box.textContent = errorText(error);
+ }catch(e){
+  box.textContent = showError(e);
  }
 }
 
@@ -740,17 +730,15 @@ async function loadAdminRegistrations(){
 
   snap.forEach(doc => {
    const r = doc.data();
-
    const card = document.createElement("div");
    card.className = "card";
 
    const info = document.createElement("p");
    info.className = "small";
    info.textContent =
-    (r.nickname || "Player") +
-    " — " + (r.tournamentTitle || "Tournament") +
-    " — " + (r.status || "registered") +
-    " | UID: " + (r.uid || "");
+    (r.nickname || "Player") + " — " +
+    (r.tournamentTitle || "Tournament") + " — " +
+    (r.status || "registered") + " | UID: " + (r.uid || "");
 
    const approve = document.createElement("button");
    approve.textContent = "APPROVE";
@@ -760,10 +748,32 @@ async function loadAdminRegistrations(){
      await doc.ref.update({status:"approved"});
      adminMessage("Registration approved.");
      loadAdminRegistrations();
-    }catch(error){
-     adminMessage(errorText(error));
+    }catch(e){
+     adminMessage(showError(e));
     }
    };
 
    const reject = document.createElement("button");
- 
+   reject.textContent = "REJECT";
+   reject.className = "secondary";
+
+   reject.onclick = async () => {
+    try{
+     await doc.ref.update({status:"rejected"});
+     adminMessage("Registration rejected.");
+     loadAdminRegistrations();
+    }catch(e){
+     adminMessage(showError(e));
+    }
+   };
+
+   card.append(info,approve,reject);
+   box.appendChild(card);
+  });
+
+ }catch(e){
+  box.textContent = showError(e);
+ }
+}
+
+/* R
